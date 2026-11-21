@@ -6,7 +6,7 @@ Completed items are ~~crossed out~~.
 
 1. ~~Flask API + Task model + CRUD~~ (branch `step-1-flask-api`)
 2. ~~React setup with one working panel~~ (branch `step-2-react-daily`)
-3. Second panel (Learning) + topic tags
+3. ~~Second panel (Learning) + topic tags~~ + your UI design applied (branch `step-3-learning-panel`)
 4. Mascot + moods
 5. Spin the wheel
 6. Focus timer + Brain page
@@ -18,7 +18,8 @@ Completed items are ~~crossed out~~.
 - ~~Git repo + `.gitignore` (`venv/`, `node_modules/`, `instance/`, `__pycache__/`, `.env`)~~
 - ~~Private GitHub repo: https://github.com/Allenchongtham/reverb~~
 - ~~Backend venv + `requirements.txt` (Flask, Flask-SQLAlchemy, Flask-CORS)~~
-- ~~Frontend: React + Vite, Tailwind CSS, Nunito font, `/api` proxy to Flask~~
+- ~~Frontend: React + Vite, Tailwind CSS, `/api` proxy to Flask~~
+- ~~UI design: midnight purple theme, Plus Jakarta Sans font, Framer Motion, lucide-react icons~~
 
 ## Backend
 
@@ -37,17 +38,18 @@ Completed items are ~~crossed out~~.
 ## Features
 
 ### Core (both panels)
-- ~~Add, edit, delete tasks~~ (Daily panel; Learning panel in step 3)
-- ~~Mark tasks done with strike-through animation~~ (Daily panel; Learning panel in step 3)
-- ~~Filters: All / Active / Done~~ (Daily panel; Learning panel in step 3)
+- ~~Add, edit, delete tasks~~
+- ~~Mark tasks done with strike-through animation~~
+- ~~Filters: All / Active / Done~~
 - ~~Data saved in SQLite via the API~~
-- Dark/light mode toggle
+- Dark/light mode toggle (step 7)
 
 ### Layout
-- Two panels side by side on desktop, tabs on mobile
-- Mascot at the top, shared across both panels
+- ~~Two panels side by side on desktop, tabs on mobile~~
+- ~~Sidebar (top bar on mobile) with Home / Settings / About~~
+- Mascot at the top, shared across both panels (step 4)
 
-### Mascot Mood
+### Mascot Mood (black cat with scarf)
 - Sleepy when nothing is done
 - Happy when some are done
 - Celebrating + confetti when all are done
@@ -59,7 +61,13 @@ Completed items are ~~crossed out~~.
 - Mascot announces it in a speech bubble
 
 ### Learning Panel: Focus Timer + Teach the Mascot
-- Topic tag on each learning task (stored by the API, UI in step 3)
+- ~~Topic tag on each learning task (Git, Python, Linux, Flask, React)~~
 - 25-minute focus timer with pause/reset
 - "What did you learn?" prompt when the timer ends or the task is done
 - Brain page: notes grouped by topic, newest first
+
+### Extras from the UI design (added on request)
+- ~~"Your Progress" card: overall % done across both panels~~
+- "Your Brain" card: note + topic count, View Notes button (step 6)
+- ~~Settings page: display name (saved in the browser)~~
+- ~~About page~~

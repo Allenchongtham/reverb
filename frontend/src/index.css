@@ -2,29 +2,38 @@
 @import "tailwindcss";
 
 /*
-  Theme tokens: our own named colors and font. Tailwind turns each
-  "--color-xxx" into classes like bg-xxx, text-xxx, border-xxx.
-  These are placeholder colors; we'll retune them to match the mascot in step 4.
+  Theme tokens. Tailwind turns "--font-sans" into the default font, and each
+  "--color-xxx" into classes like bg-xxx / text-xxx / border-xxx.
+  Most colors in the components are copied straight from the UI design as
+  exact hex values, e.g. bg-[#1E1936]. These tokens are the ones used everywhere.
 */
 @theme {
-  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-page: #f7f5f2; /* app background */
-  --color-card: #ffffff; /* panel background */
-  --color-ink: #2d2a32; /* main text */
-  --color-muted: #8a8590; /* secondary text */
-  --color-accent: #f2994a; /* buttons, highlights */
-  --color-accent-dark: #d97b2b; /* button hover */
+  --color-night: #141124; /* page background */
+  --color-violet: #7c5cff; /* main accent (buttons, active states) */
+  --color-violet-hover: #6a48f5;
 }
 
 body {
-  @apply bg-page text-ink font-sans antialiased;
+  @apply bg-night font-sans text-[#F5F3FF] antialiased;
+}
+
+/* Tiny scattered "stars" behind the main area (from the design). */
+.starfield-bg {
+  background-image:
+    radial-gradient(1.5px 1.5px at 18% 14%, rgba(216, 180, 254, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 42% 8%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 74% 16%, rgba(196, 181, 253, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 28%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 28% 34%, rgba(167, 139, 250, 0.35) 50%, transparent 100%);
 }
 
 /*
   Strike-through animation for finished tasks.
   The line is a background image that starts 0% wide and grows to 100%,
   so it looks like it's being drawn across the text.
+  (The text color change is handled by Tailwind classes in TaskItem.)
 */
 .task-title {
   background-image: linear-gradient(currentColor, currentColor);
@@ -37,5 +46,4 @@ body {
 }
 .task-title.is-done {
   background-size: 100% 2px;
-  color: var(--color-muted);
 }

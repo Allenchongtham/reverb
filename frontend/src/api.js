@@ -16,8 +16,9 @@ async function request(url, options = {}) {
   return response.status === 204 ? null : response.json()
 }
 
+// Get all tasks, or only one panel's tasks if `panel` is given
 export function getTasks(panel) {
-  return request(`/api/tasks?panel=${panel}`)
+  return request(panel ? `/api/tasks?panel=${panel}` : '/api/tasks')
 }
 
 export function createTask(task) {

@@ -1,127 +1,62 @@
-import { useEffect, useState } from 'react'
-import { createTask, deleteTask, getTasks, updateTask } from '../api'
-import TaskItem from './TaskItem'
+import { ArrowRight, Calendar, Plus } from 'lucide-react'
+import { useState } from 'react'
+import TaskList from './TaskList'
 
-const FILTERS = ['All', 'Active', 'Done']
-
-export default function DailyPanel() {
-  const [tasks, setTasks] = useState([])
+// The light lavender "Daily" card. The tasks themselves live in App
+// (so the mascot and progress bar can see both panels); this panel just
+// shows them and asks App to add/change/delete.
+export default function DailyPanel({ tasks, onAdd, onChange, onDelete }) {
   const [newTitle, setNewTitle] = useState('')
-  const [filter, setFilter] = useState('All')
-  const [error, setError] = useState('')
-
-  // useEffect runs code *after* the component appears on screen.
-  // The empty [] means "only once", so we load the tasks one time on startup.
-  useEffect(() => {
-    getTasks('daily')
-      .then(setTasks)
-      .catch(() => setError("Couldn't reach the server. Is Flask running?"))
-  }, [])
-
-  // Each handler calls the API, then updates our local list with the result.
-  // We never change `tasks` directly; we build a new array (React needs that
-  // to notice the change).
+  const [filter, setFilter] = useState('all')
 
   async function handleAdd(event) {
     event.preventDefault() // stop the form from reloading the page
     const title = newTitle.trim()
     if (!title) return
-    try {
-      const task = await createTask({ title, panel: 'daily' })
-      setTasks([task, ...tasks]) // newest first, same as the API
-      setNewTitle('')
-      setError('')
-    } catch (err) {
-      setError(err.message)
-    }
+    const ok = await onAdd({ title, panel: 'daily' })
+    if (ok) setNewTitle('')
   }
-
-  async function handleChange(id, changes) {
-    try {
-      const updated = await updateTask(id, changes)
-      setTasks(tasks.map((t) => (t.id === id ? updated : t)))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  async function handleDelete(id) {
-    try {
-      await deleteTask(id)
-      setTasks(tasks.filter((t) => t.id !== id))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  // Work out which tasks to show based on the selected filter
-  const visibleTasks = tasks.filter((t) => {
-    if (filter === 'Active') return !t.done
-    if (filter === 'Done') return t.done
-    return true
-  })
-  const doneCount = tasks.filter((t) => t.done).length
 
   return (
-    <section className="rounded-3xl bg-card p-6 shadow-lg shadow-black/5">
-      <header className="mb-4 flex items-baseline justify-between">
-        <h2 className="text-xl font-extrabold">☀️ Daily</h2>
-        <span className="text-sm text-muted">
-          {doneCount}/{tasks.length} done
-        </span>
-      </header>
+    <section className="rounded-[28px] border border-white/70 bg-gradient-to-b from-[#EDE6FA] via-[#F4EFFC] to-[#FBF8FF] p-5 text-[#231D38] shadow-[0_18px_40px_rgba(12,9,28,0.35)] sm:p-6">
+      {/* Header */}
+      <div className="mb-5 flex items-center gap-3">
+        <div className="flex size-11 items-center justify-center rounded-2xl border border-[#F6C88F] bg-[#FDE4C3] text-[#B45309] shadow-sm">
+          <Calendar className="size-5" />
+        </div>
+        <div>
+          <h2 className="text-xl leading-tight font-extrabold text-[#1E1936]">Daily</h2>
+          <p className="text-xs font-semibold text-[#645B82]">Get through your day!</p>
+        </div>
+      </div>
 
-      {/* Add-task form */}
-      <form onSubmit={handleAdd} className="mb-4 flex gap-2">
+      <TaskList
+        tasks={tasks}
+        filter={filter}
+        setFilter={setFilter}
+        variant="light"
+        emptyLabel="daily tasks"
+        onChange={onChange}
+        onDelete={onDelete}
+      />
+
+      {/* Add-task pill input */}
+      <form onSubmit={handleAdd} className="relative">
+        <Plus className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#7C729C]" />
         <input
           value={newTitle}
           onChange={(event) => setNewTitle(event.target.value)}
           placeholder="Add a daily task..."
-          className="min-w-0 flex-1 rounded-xl border border-black/10 bg-page px-4 py-2.5 outline-none focus:border-accent"
+          className="w-full rounded-full border border-[#DFD6F2] bg-white py-3 pr-12 pl-10 text-sm font-bold text-[#231D38] placeholder-[#8E84AD] shadow-sm outline-none focus:border-[#7C5CFF]"
         />
         <button
           type="submit"
-          className="rounded-xl bg-accent px-4 py-2.5 font-bold text-white hover:bg-accent-dark"
+          aria-label="Add daily task"
+          className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#1E1936] text-white transition-colors hover:bg-[#312957]"
         >
-          Add
+          <ArrowRight className="size-4" />
         </button>
       </form>
-
-      {/* Filter buttons */}
-      <div className="mb-3 flex gap-1 rounded-xl bg-page p-1">
-        {FILTERS.map((name) => (
-          <button
-            key={name}
-            onClick={() => setFilter(name)}
-            className={`flex-1 rounded-lg py-1.5 text-sm font-semibold transition-colors ${
-              filter === name ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'
-            }`}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="mb-3 rounded-xl bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
-
-      {/* Task list. `key` helps React track which row is which. */}
-      {visibleTasks.length > 0 ? (
-        <ul className="space-y-1">
-          {visibleTasks.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              onToggle={(id, done) => handleChange(id, { done })}
-              onRename={(id, title) => handleChange(id, { title })}
-              onDelete={handleDelete}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="py-8 text-center text-muted">
-          {tasks.length === 0 ? 'No tasks yet. Add one above!' : `No ${filter.toLowerCase()} tasks.`}
-        </p>
-      )}
     </section>
   )
 }

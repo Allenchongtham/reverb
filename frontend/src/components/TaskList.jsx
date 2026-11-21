@@ -1,0 +1,62 @@
+import { AnimatePresence } from 'framer-motion'
+import TaskItem from './TaskItem'
+
+const FILTERS = ['all', 'active', 'done']
+
+// The filter pills + the list of tasks. Shared by both panels.
+// `filter` and `setFilter` come from the panel, so each panel keeps its own filter.
+export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel, onChange, onDelete }) {
+  // Work out which tasks to show based on the selected filter
+  const visibleTasks = tasks.filter((t) => {
+    if (filter === 'active') return !t.done
+    if (filter === 'done') return t.done
+    return true
+  })
+
+  const pillActive =
+    variant === 'light' ? 'bg-[#1E1936] text-white shadow-sm' : 'bg-[#131024] text-white border border-[#52468C]'
+  const pillIdle =
+    variant === 'light' ? 'bg-white/75 text-[#5C537A] hover:bg-white' : 'bg-[#2B244D]/70 text-[#ABA2D6] hover:text-white'
+
+  return (
+    <>
+      {/* Filter pills */}
+      <div className="mb-3.5 flex items-center gap-1.5">
+        {FILTERS.map((name) => (
+          <button
+            key={name}
+            onClick={() => setFilter(name)}
+            className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-extrabold capitalize transition-all ${
+              filter === name ? pillActive : pillIdle
+            }`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
+      {visibleTasks.length > 0 ? (
+        // AnimatePresence lets rows play their "exit" animation before React
+        // removes them. `key` helps React track which row is which.
+        <ul className="mb-4 max-h-[300px] space-y-2 overflow-y-auto pr-1">
+          <AnimatePresence initial={false}>
+            {visibleTasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                variant={variant}
+                onToggle={(id, done) => onChange(id, { done })}
+                onRename={(id, title) => onChange(id, { title })}
+                onDelete={onDelete}
+              />
+            ))}
+          </AnimatePresence>
+        </ul>
+      ) : (
+        <p className={`mb-4 py-6 text-center text-xs font-bold ${variant === 'light' ? 'text-[#7A7099]' : 'text-[#8B82B8]'}`}>
+          {tasks.length === 0 ? `No ${emptyLabel} yet. Add one below!` : `No ${filter} ${emptyLabel} here.`}
+        </p>
+      )}
+    </>
+  )
+}

@@ -1,13 +1,40 @@
+import { motion } from 'framer-motion'
+import { Check, Edit3, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { DEFAULT_BADGE, TOPICS } from '../topics'
 
-// One row in a task list: checkbox, title (editable), delete button.
-// The parent passes in the task plus functions to call when something changes.
-// (Values passed into a component like this are called "props".)
-export default function TaskItem({ task, onToggle, onRename, onDelete }) {
+// The Daily panel is a light card and the Learning panel is a dark card,
+// so a task row has two color "variants". Everything else is shared.
+const STYLES = {
+  light: {
+    row: 'bg-white/80 hover:bg-white border-[#E5DDF5]',
+    checkDone: 'bg-[#1E1936] border-[#1E1936] text-white',
+    checkTodo: 'border-[#B8AED4] hover:border-[#1E1936]',
+    title: 'text-[#231D38]',
+    titleDone: 'text-[#988FB5]',
+    editInput: 'bg-[#F5F2FC] border-[#7C5CFF] text-[#231D38]',
+    editButton: 'hover:bg-[#EDE7FA] text-[#5C537A]',
+    deleteButton: 'hover:bg-red-100 text-red-500',
+  },
+  dark: {
+    row: 'bg-[#19142E]/85 hover:bg-[#221C3D] border-[#2F2757]',
+    checkDone: 'bg-[#7C5CFF] border-[#7C5CFF] text-white',
+    checkTodo: 'border-[#5C518F] hover:border-[#A78BFA]',
+    title: 'text-[#F5F3FF]',
+    titleDone: 'text-[#6E6599]',
+    editInput: 'bg-[#141124] border-[#8B5CF6] text-white',
+    editButton: 'hover:bg-white/10 text-[#A69ED1]',
+    deleteButton: 'hover:bg-red-500/20 text-red-400',
+  },
+}
+
+// One row in a task list: round checkbox, title (editable), optional topic
+// badge, and edit/delete buttons. Values passed in like `task` are "props".
+export default function TaskItem({ task, variant, onToggle, onRename, onDelete }) {
   // "State" is data a component remembers between renders.
-  // When state changes, React re-draws the component.
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(task.title)
+  const s = STYLES[variant]
 
   function startEditing() {
     setDraft(task.title)
@@ -27,50 +54,77 @@ export default function TaskItem({ task, onToggle, onRename, onDelete }) {
   }
 
   return (
-    <li className="group flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-page">
-      <input
-        type="checkbox"
-        checked={task.done}
-        onChange={() => onToggle(task.id, !task.done)}
-        className="size-5 shrink-0 cursor-pointer accent-accent"
-        aria-label={`Mark "${task.title}" as ${task.done ? 'not done' : 'done'}`}
-      />
+    // motion.li is a normal <li> that Framer Motion can animate:
+    // it fades/slides in when added, shrinks out when removed, and `layout`
+    // makes the other rows glide smoothly into their new positions.
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      className={`group flex items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 transition-colors ${s.row}`}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {/* Round checkbox */}
+        <button
+          onClick={() => onToggle(task.id, !task.done)}
+          aria-label={`Mark "${task.title}" as ${task.done ? 'not done' : 'done'}`}
+          className={`flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition-all ${
+            task.done ? s.checkDone : s.checkTodo
+          }`}
+        >
+          {task.done && <Check className="size-3 stroke-[3]" />}
+        </button>
 
-      {isEditing ? (
-        <input
-          autoFocus
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={saveEdit}
-          onKeyDown={handleKeyDown}
-          className="min-w-0 flex-1 rounded-lg border border-accent bg-card px-2 py-0.5 outline-none"
-        />
-      ) : (
-        // Double-click the title to edit it
-        <span className="min-w-0 flex-1 cursor-text" onDoubleClick={startEditing}>
-          <span className={`task-title ${task.done ? 'is-done' : ''}`}>{task.title}</span>
-        </span>
-      )}
+        {isEditing ? (
+          <input
+            autoFocus
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={saveEdit}
+            onKeyDown={handleKeyDown}
+            className={`min-w-0 flex-1 rounded-lg border px-2 py-0.5 text-sm font-bold outline-none ${s.editInput}`}
+          />
+        ) : (
+          <div className="flex min-w-0 items-center gap-2">
+            {/* Double-click the title to edit it */}
+            <span className="min-w-0 truncate text-sm font-bold" onDoubleClick={startEditing}>
+              <span className={`task-title ${task.done ? `is-done ${s.titleDone}` : s.title}`}>
+                {task.title}
+              </span>
+            </span>
+            {task.topic && (
+              <span
+                className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
+                  TOPICS[task.topic] || DEFAULT_BADGE
+                }`}
+              >
+                {task.topic}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
 
-      {/* Buttons fade in on hover (always visible on touch screens via focus) */}
+      {/* Buttons: always visible on phones, appear on hover on bigger screens */}
       {!isEditing && (
-        <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="flex items-center gap-1">
           <button
             onClick={startEditing}
-            className="rounded-lg px-2 py-1 text-sm text-muted hover:bg-card hover:text-ink"
-            aria-label="Edit task"
+            title="Edit"
+            className={`cursor-pointer rounded-lg p-1 opacity-70 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 ${s.editButton}`}
           >
-            ✏️
+            <Edit3 className="size-3.5" />
           </button>
           <button
             onClick={() => onDelete(task.id)}
-            className="rounded-lg px-2 py-1 text-sm text-muted hover:bg-card hover:text-ink"
-            aria-label="Delete task"
+            title="Delete"
+            className={`cursor-pointer rounded-lg p-1 opacity-70 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 ${s.deleteButton}`}
           >
-            🗑️
+            <Trash2 className="size-3.5" />
           </button>
         </div>
       )}
-    </li>
+    </motion.li>
   )
 }
