@@ -12,6 +12,7 @@ import {
   updateTask,
 } from './api'
 import BrainCard from './components/BrainCard'
+import CalendarCard from './components/CalendarCard'
 import DailyPanel from './components/DailyPanel'
 import LearningPanel from './components/LearningPanel'
 import Mascot from './components/Mascot'
@@ -23,6 +24,7 @@ import About from './pages/About'
 import Brain from './pages/Brain'
 import Settings from './pages/Settings'
 import { loadText, saveText } from './storage'
+import { isFutureTask } from './dates'
 import useFocusTimer from './useFocusTimer'
 
 // How long the cat shows a short message like "Saved to your Brain!" (ms)
@@ -175,8 +177,11 @@ export default function App() {
 
   const noteCount = brainGroups.reduce((sum, group) => sum + group.notes.length, 0)
 
-  const dailyTasks = tasks.filter((t) => t.panel === 'daily')
-  const learningTasks = tasks.filter((t) => t.panel === 'learning')
+  // Tasks planned for a later day wait in the calendar; everything else is "current"
+  // and shows up in the lists, the progress card and the cat's mood.
+  const currentTasks = tasks.filter((t) => !isFutureTask(t))
+  const dailyTasks = currentTasks.filter((t) => t.panel === 'daily')
+  const learningTasks = currentTasks.filter((t) => t.panel === 'learning')
   const countDone = (list) => list.filter((t) => t.done).length
 
   // Both panels get the same handlers
@@ -229,7 +234,7 @@ export default function App() {
               </div>
 
               {/* The cat sits on top of the panels and reacts to today's progress */}
-              <Mascot tasks={tasks} ready={ready} announcement={announcement} />
+              <Mascot tasks={currentTasks} ready={ready} announcement={announcement} />
 
               {/* Two panels: side by side on large screens, one at a time on phones */}
               <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
@@ -248,9 +253,12 @@ export default function App() {
 
               {/* Summary cards */}
               <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <ProgressCard tasks={tasks} />
+                <ProgressCard tasks={currentTasks} />
                 <BrainCard groups={brainGroups} onOpen={() => setPage('brain')} />
               </div>
+
+              {/* Mini calendar: plan tasks for upcoming days */}
+              <CalendarCard tasks={tasks} onAdd={handleAdd} onChange={handleChange} onDelete={handleDelete} />
             </>
           )}
         </div>

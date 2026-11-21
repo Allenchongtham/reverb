@@ -33,6 +33,8 @@ class Task(db.Model):
     # Days the task repeats on, as weekday numbers in a string: "0,2,4" = Mon, Wed, Fri
     # (0 = Monday ... 6 = Sunday). Empty/None = a normal one-time task.
     repeat_days = db.Column(db.String(20), nullable=True)
+    # The day the task is planned for (optional). Only a date, no time.
+    due_date = db.Column(db.Date, nullable=True)
 
     # The task's checklist steps. A "relationship" isn't a column: it lets us
     # write task.subtasks to get them as a list (in the order they were added).
@@ -50,6 +52,7 @@ class Task(db.Model):
             "created_at": to_iso(self.created_at),
             "completed_at": to_iso(self.completed_at),
             "repeat_days": self.repeat_list(),
+            "due_date": self.due_date.isoformat() if self.due_date else None,  # "2026-11-24"
             "subtasks": [subtask.to_dict() for subtask in self.subtasks],
         }
 

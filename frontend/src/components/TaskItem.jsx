@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Edit3, ListChecks, Play, Repeat, Trash2 } from 'lucide-react'
+import { CalendarDays, Check, Edit3, ListChecks, Play, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { dayName, todayISO } from '../dates'
 import { nextRepeatLabel, repeatLabel } from '../repeat'
 import { topicBadge } from '../topics'
 import RepeatPicker from './RepeatPicker'
@@ -57,6 +58,8 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
   const repeats = task.repeat_days.length > 0
   const stepsDone = task.subtasks.filter((step) => step.done).length
   const stepsTotal = task.subtasks.length
+  // Planned date: "Today", or "Overdue" if the day has passed and it isn't done
+  const overdue = Boolean(task.due_date) && task.due_date < todayISO() && !task.done
 
   function startEditing() {
     setDraft(task.title)
@@ -120,13 +123,25 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
                   {task.title}
                 </span>
               </span>
-              {(task.topic || stepsTotal > 0 || repeats) && (
+              {(task.topic || stepsTotal > 0 || repeats || task.due_date) && (
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   {task.topic && (
                     <span
                       className={`max-w-full truncate rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${topicBadge(task.topic)}`}
                     >
                       {task.topic}
+                    </span>
+                  )}
+                  {/* Planned date (from the calendar) */}
+                  {task.due_date && (
+                    <span
+                      title={`Planned for ${dayName(task.due_date)}`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                        overdue ? 'bg-red-500/15 text-red-400 light:text-red-600' : s.repeatBadge
+                      }`}
+                    >
+                      <CalendarDays className="size-2.5" />
+                      {overdue ? `Overdue · ${dayName(task.due_date)}` : dayName(task.due_date)}
                     </span>
                   )}
                   {/* Checklist progress, e.g. "2/4". Click it to open the steps. */}

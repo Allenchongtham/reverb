@@ -34,7 +34,7 @@ def add_missing_columns():
     already exists. So when we add a new column to a model, an older todo.db
     won't have it yet. This adds any such columns (empty) so old data keeps working.
     """
-    new_columns = {"task": {"repeat_days": "VARCHAR(20)"}}
+    new_columns = {"task": {"repeat_days": "VARCHAR(20)", "due_date": "DATE"}}
     inspector = inspect(db.engine)
     for table, columns in new_columns.items():
         existing = {column["name"] for column in inspector.get_columns(table)}
@@ -69,6 +69,20 @@ def parse_repeat_days(value):
     if not isinstance(value, list) or not all(isinstance(day, int) and 0 <= day <= 6 for day in value):
         raise ValueError("repeat_days must be a list of numbers from 0 (Mon) to 6 (Sun)")
     return ",".join(str(day) for day in sorted(set(value)))
+
+
+def parse_due_date(value):
+    """
+    Check the due_date sent by the browser: a "YYYY-MM-DD" string, or
+    None/"" for "no date". Returns a date object (or None).
+    Raises ValueError if it isn't a real date.
+    """
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ValueError("due_date must be a date like 2026-11-24") from None
 
 
 def local_date(dt):
@@ -137,10 +151,11 @@ def create_task():
 
     try:
         repeat_days = parse_repeat_days(data.get("repeat_days"))
+        due_date = parse_due_date(data.get("due_date"))
     except ValueError as exc:
         return error(str(exc))
 
-    task = Task(title=title, panel=panel, topic=topic, repeat_days=repeat_days)
+    task = Task(title=title, panel=panel, topic=topic, repeat_days=repeat_days, due_date=due_date)
     db.session.add(task)
     db.session.commit()
     return jsonify(task.to_dict()), 201  # 201 = "Created"
@@ -148,7 +163,7 @@ def create_task():
 
 @app.patch("/api/tasks/<int:task_id>")
 def update_task(task_id):
-    """Update any of: title, topic, done, repeat_days. Only the fields you send are changed."""
+    """Update any of: title, topic, done, repeat_days, due_date. Only the fields you send are changed."""
     task = db.session.get(Task, task_id)
     if task is None:
         return error("task not found", 404)
@@ -167,6 +182,12 @@ def update_task(task_id):
     if "repeat_days" in data:
         try:
             task.repeat_days = parse_repeat_days(data["repeat_days"])
+        except ValueError as exc:
+            return error(str(exc))
+
+    if "due_date" in data:
+        try:
+            task.due_date = parse_due_date(data["due_date"])
         except ValueError as exc:
             return error(str(exc))
 

@@ -14,7 +14,7 @@ This document walks through everything reverb can do today, how each feature wor
 4. [The Learning list and the focus timer](#4-the-learning-list-and-the-focus-timer)
 5. [Teaching the cat and your Brain](#5-teaching-the-cat-and-your-brain)
 6. [Meet the cat](#6-meet-the-cat)
-7. [Progress at a glance](#7-progress-at-a-glance)
+7. [Progress at a glance and the calendar](#7-progress-at-a-glance-and-the-calendar)
 8. [Light mode and dark mode](#8-light-mode-and-dark-mode)
 9. [Settings and About](#9-settings-and-about)
 10. [What reverb remembers](#10-what-reverb-remembers)
@@ -33,7 +33,7 @@ The **sidebar** on the left holds:
 - links to **Home**, **Brain**, **Settings** and **About**. The Brain link shows a small badge with the number of notes you have saved.
 - at the bottom, a sun-and-moon switch for light and dark mode, and the motto *"Small steps. Big dreams."* over a row of pine trees
 
-The **main area** shows the cat at the top. Below it are the two lists side by side, Daily on the left and Learning on the right. Under the lists are two small summary cards: **Your Progress** and **Your Brain**.
+The **main area** shows the cat at the top. Below it are the two lists side by side, Daily on the left and Learning on the right. Under the lists are two small summary cards, **Your Progress** and **Your Brain**, and below those a **Calendar** for planning the days ahead.
 
 ### On a phone
 
@@ -65,7 +65,7 @@ On a computer, the checklist, repeat, pencil and trash buttons stay hidden until
 
 Everything is saved the moment you do it, so refreshing the page or closing the browser won't lose anything. reverb also notes the time you finish each task. The cat uses this to tell what you got done *today*.
 
-Each task shows its title first. Any small badges, such as its topic, checklist progress or repeat schedule, sit on a line just underneath, and long titles wrap onto a second line rather than being cut off. On narrow phone screens, a task's buttons move to their own line below the title so nothing gets squashed.
+Each task shows its title first. Any small badges, such as its topic, planned date, checklist progress or repeat schedule, sit on a line just underneath, and long titles wrap onto a second line rather than being cut off. On narrow phone screens, a task's buttons move to their own line below the title so nothing gets squashed.
 
 ### Breaking a task into steps
 
@@ -220,11 +220,25 @@ The cat is always a little alive: its tail wags and its scarf flutters in the br
 
 ---
 
-## 7. Progress at a glance
+## 7. Progress at a glance and the calendar
 
 Below the two lists are two summary cards:
-- **Your Progress** shows how many tasks you've finished out of all the tasks in both lists, with a progress bar and a percentage.
+- **Your Progress** shows how many tasks you've finished out of all the tasks currently in your lists, with a progress bar and a percentage.
 - **Your Brain** shows how many notes you've saved and across how many topics, with a **View Notes** button that takes you to your Brain.
+
+### The calendar
+
+Under the summary cards is a small calendar for planning ahead. Its header tells you how many tasks you've planned for the days to come.
+
+**Reading the calendar.** The calendar shows one month at a time, with weeks starting on Monday. Today has a violet outline, and days in the past are dimmer. Days with something on them have small colored dots underneath the date: an **amber** dot means there's a Daily task that day, and a **violet** dot means there's a Learning task. Use the arrows to move between months, and click the month's name to jump back to today.
+
+**Seeing a day.** Click any day to see what's on it, shown next to the calendar (or underneath it on a phone). The list includes:
+- tasks you planned for that day, each labeled Daily or Learning. You can tick them off or delete them right there.
+- repeating tasks that fall on that day of the week, shown with the repeat arrows and a dashed outline. These are changed from their own list, not from the calendar.
+
+**Planning a task.** When you've picked today or a day in the future, a **"Plan a task..."** box appears at the bottom. Type the task, choose **Daily** or **Learning** with the small switch, and press Enter or the + button. You can't plan tasks for days that have already passed.
+
+**When a planned day arrives.** Tasks planned for a future day wait quietly in the calendar, so next week's plans don't crowd today's lists or make the cat think you're behind. When their day comes, they appear in their list automatically with a small date badge saying "Today". If a planned day passes and the task still isn't done, it stays in your list with a red **"Overdue"** badge showing the day it was planned for, such as "Overdue · Yesterday".
 
 ---
 
@@ -252,7 +266,7 @@ reverb remembers which mode you chose. It applies it the instant the page opens,
 
 | What | Where it's kept | Still there after a refresh? |
 |---|---|---|
-| Your tasks: titles, lists, topics, steps, repeat days, whether they're done, and when | In reverb's database | Yes |
+| Your tasks: titles, lists, topics, steps, repeat days, planned dates, whether they're done, and when | In reverb's database | Yes |
 | Your Brain notes | In reverb's database | Yes |
 | Light or dark mode | In your browser | Yes, in the same browser |
 | Your focus session length | In your browser | Yes, in the same browser |
@@ -272,8 +286,8 @@ The frontend talks to a small Flask backend that runs at `http://localhost:5000`
 | Method | Address | What it does |
 |---|---|---|
 | `GET` | `/api/tasks` | Returns all tasks, newest first. Add `?panel=daily` or `?panel=learning` to get just one list. Before answering, it brings back any finished repeating tasks whose next repeat day has arrived. |
-| `POST` | `/api/tasks` | Creates a task. Send `{"title": "...", "panel": "daily"}` or `"learning"`. Learning tasks can also include a `"topic"`, and any task can include `"repeat_days"`. Replies with status 201 (Created). |
-| `PATCH` | `/api/tasks/<id>` | Changes a task's `title`, `topic`, `repeat_days` or `done` status. Marking a task done records the time it was finished; marking it not done clears that time. |
+| `POST` | `/api/tasks` | Creates a task. Send `{"title": "...", "panel": "daily"}` or `"learning"`. Learning tasks can also include a `"topic"`, and any task can include `"repeat_days"` and a `"due_date"`. Replies with status 201 (Created). |
+| `PATCH` | `/api/tasks/<id>` | Changes a task's `title`, `topic`, `repeat_days`, `due_date` or `done` status. Marking a task done records the time it was finished; marking it not done clears that time. |
 | `DELETE` | `/api/tasks/<id>` | Deletes a task. Any Brain notes written about it are kept. Replies with status 204 (No Content). |
 
 Here is what a task looks like:
@@ -288,6 +302,7 @@ Here is what a task looks like:
   "created_at": "2026-11-21T10:30:00Z",
   "completed_at": null,
   "repeat_days": [0, 2, 4],
+  "due_date": "2026-11-24",
   "subtasks": [
     { "id": 1, "title": "Research topic", "done": true },
     { "id": 2, "title": "Write introduction", "done": false }
@@ -295,7 +310,7 @@ Here is what a task looks like:
 }
 ```
 
-`repeat_days` lists the days a task repeats on, numbered from 0 for Monday to 6 for Sunday. The example above repeats on Monday, Wednesday and Friday. An empty list `[]` means the task doesn't repeat. `subtasks` lists the task's checklist steps in the order they were added.
+`repeat_days` lists the days a task repeats on, numbered from 0 for Monday to 6 for Sunday. The example above repeats on Monday, Wednesday and Friday. An empty list `[]` means the task doesn't repeat. `due_date` is the day the task is planned for, written as year-month-day, or `null` if it has no date. `subtasks` lists the task's checklist steps in the order they were added.
 
 ### Subtasks (checklist steps)
 
@@ -348,11 +363,12 @@ reverb/
 │       ├── useFocusTimer.js  # the focus timer's logic
 │       ├── storage.js        # saves small settings in the browser
 │       ├── repeat.js         # labels for repeating tasks ("Mon, Wed, Fri", "Back tomorrow")
+│       ├── dates.js          # date helpers for the calendar ("Today", "Tomorrow", "Tue, 24 Nov")
 │       ├── topics.js         # picks the color for each topic badge
 │       ├── index.css         # the dark and light color themes, plus animations
 │       ├── components/       # the building blocks: sidebar, lists, task rows, checklists, repeat picker,
 │       │                     # Spin Wheel, focus timer, "What did you learn?" window,
-│       │                     # the cat, the sky, and the summary cards
+│       │                     # the cat, the sky, the summary cards and the calendar
 │       └── pages/            # the Brain, Settings and About pages
 ├── progress.md           # the build checklist
 └── FEATURES.md           # this document

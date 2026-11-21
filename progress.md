@@ -92,6 +92,9 @@ Completed items are ~~crossed out~~. For a full description of every feature, se
    - ~~Backend: `Subtask` table + `/api/tasks/<id>/subtasks`, `/api/subtasks/<id>`~~
    - ~~A repeating task's steps are unticked again when it comes back~~
    - ~~Task rows: badges under the title, buttons wrap to their own line on narrow phones~~
-3. Mini calendar / upcoming
-   - Small calendar of upcoming tasks and their due dates
-   - Click a date to see what needs to be done that day
+3. ~~Mini calendar / upcoming~~ (branch `feature-calendar`)
+   - ~~Small calendar of upcoming tasks and their due dates (dots on busy days)~~
+   - ~~Click a date to see what needs to be done that day~~
+   - ~~Plan new Daily or Learning tasks for any day from today on~~
+   - ~~Future tasks wait in the calendar and join the lists on their day; "Overdue" badge for missed ones~~
+   - ~~Backend: `due_date` column (added to existing databases automatically)~~
