@@ -1,238 +1,242 @@
-# reverb: Features
+# reverb
 
-reverb is a cozy to-do app with two lists side by side: one for everyday tasks
-(**Daily**) and one for studying (**Learning**). A black cat with a red scarf
-sits on top of the lists and reacts to how your day is going.
+reverb is a cozy to-do app that keeps two kinds of tasks side by side. The **Daily** list is for everyday things like errands, chores and workouts. The **Learning** list is for studying. A little black cat with a red scarf sits on top of the lists, watches how your day is going, and cheers you on.
 
-This file describes everything the app can do so far. For the build checklist,
-see [`progress.md`](progress.md).
+This document walks through everything reverb can do today, how each feature works, and how to run the app yourself.
 
 ---
 
 ## Contents
 
-1. [Layout](#1-layout)
-2. [Tasks (both panels)](#2-tasks-both-panels)
-3. [Daily panel and the Spin Wheel](#3-daily-panel-and-the-spin-wheel)
-4. [Learning panel and the focus timer](#4-learning-panel-and-the-focus-timer)
-5. [Teach the Mascot and the Brain](#5-teach-the-mascot-and-the-brain)
-6. [The mascot](#6-the-mascot)
-7. [Summary cards](#7-summary-cards)
-8. [Light and dark mode](#8-light-and-dark-mode)
+1. [A quick tour of the screen](#1-a-quick-tour-of-the-screen)
+2. [Working with tasks](#2-working-with-tasks)
+3. [The Daily list and the Spin Wheel](#3-the-daily-list-and-the-spin-wheel)
+4. [The Learning list and the focus timer](#4-the-learning-list-and-the-focus-timer)
+5. [Teaching the cat and your Brain](#5-teaching-the-cat-and-your-brain)
+6. [Meet the cat](#6-meet-the-cat)
+7. [Progress at a glance](#7-progress-at-a-glance)
+8. [Light mode and dark mode](#8-light-mode-and-dark-mode)
 9. [Settings and About](#9-settings-and-about)
-10. [What is saved where](#10-what-is-saved-where)
-11. [API reference](#11-api-reference)
-12. [Tech stack and project structure](#12-tech-stack-and-project-structure)
-13. [Running it locally](#13-running-it-locally)
+10. [What reverb remembers](#10-what-reverb-remembers)
+11. [For developers: the API](#11-for-developers-the-api)
+12. [For developers: how it's built](#12-for-developers-how-its-built)
+13. [Running reverb on your own computer](#13-running-reverb-on-your-own-computer)
 
 ---
 
-## 1. Layout
+## 1. A quick tour of the screen
 
-**Desktop (wide screens)**
-- **Sidebar** on the left:
-  - the cat-ears logo
-  - links to **Home**, **Brain** (with a badge showing how many notes you have), **Settings** and **About**
-  - the ☀️/🌙 theme switch at the bottom
-  - the motto "Small steps. Big dreams. ✨" over a pine-tree silhouette
-- **Main area:**
-  - the mascot at the top
-  - the **Daily** and **Learning** panels side by side
-  - the **Your Progress** and **Your Brain** cards underneath
+### On a computer
 
-**Phones**
-- The sidebar becomes a slim top bar with icon-only links and the theme switch.
-- The two panels are shown one at a time. Tabs like **Daily (1/3)** and **Learning (0/3)** switch between them and show how many tasks are done.
+The **sidebar** on the left holds:
+- the reverb logo, a pair of cat ears
+- links to **Home**, **Brain**, **Settings** and **About**. The Brain link shows a small badge with the number of notes you have saved.
+- at the bottom, a sun-and-moon switch for light and dark mode, and the motto *"Small steps. Big dreams."* over a row of pine trees
 
-**Background sky** (sits behind everything, and clicks pass straight through it)
-- **Dark mode:** a glowing crescent moon, twinkling stars, gold sparkle stars, and a shooting star every few seconds.
-- **Light mode:** a soft blue sky, a sun with slowly turning rays, drifting clouds, and a flock of birds flying across.
-- On phones the sun or moon is smaller and moves to the top-right corner, so the tabs don't cover it.
-- If your computer is set to *reduce motion*, the sky stays still.
+The **main area** shows the cat at the top. Below it are the two lists side by side, Daily on the left and Learning on the right. Under the lists are two small summary cards: **Your Progress** and **Your Brain**.
 
----
+### On a phone
 
-## 2. Tasks (both panels)
+The sidebar turns into a slim bar across the top of the screen, with icons for each page and the theme switch. There isn't room for both lists at once, so reverb shows one at a time.
 
-Both panels share the same task features:
+Two tabs at the top switch between them. Each tab also shows a running count, such as **Daily (1/3)** or **Learning (0/3)**, so you can see how you're doing on each list without switching.
 
-| Action | How |
-|---|---|
-| **Add** a task | Type in the box at the bottom of the panel and press Enter or the arrow button. Empty titles are ignored. |
-| **Finish** a task | Click the round checkbox. The title is crossed out with a "drawing" line animation. Click again to un-finish it. |
-| **Rename** a task | Double-click the title, or click the ✏️ button. Enter saves, Esc cancels. |
-| **Delete** a task | Click the 🗑️ button. |
-| **Filter** | The pills **All / Active / Done** show every task, only unfinished ones, or only finished ones. |
+### The sky in the background
 
-- On desktop, the edit and delete buttons appear when you hover over a row. On phones they're always visible.
-- New tasks appear at the top, and rows slide in and out smoothly.
-- When a task is finished, the app records *when* (`completed_at`). The mascot uses this to know what you did **today**.
-- Everything is saved in the database straight away, so a refresh keeps your lists.
+Behind everything there's a gently animated sky that changes with the theme:
+- **Dark mode:** a night sky with a glowing crescent moon, softly twinkling stars, a few golden sparkles, and a shooting star every now and then.
+- **Light mode:** a daytime sky with a warm sun whose rays slowly turn, fluffy clouds drifting back and forth, and a small flock of birds flying across the top of the page.
+
+The sky is only decoration: clicks and taps pass straight through it to the lists. On phones the sun or moon is smaller and sits in the top-right corner, so the tabs don't cover it. If your device is set to reduce motion, the sky stays still.
 
 ---
 
-## 3. Daily panel and the Spin Wheel
+## 2. Working with tasks
 
-The Daily panel is a warm card with amber accents: dark plum in dark mode, cream and peach in light mode.
+Both lists work the same way.
 
-**Spin Wheel**
-- **Can't decide what to do next?** Press **Spin Wheel** in the panel header.
-- A wheel appears with one slice per **unfinished** Daily task.
-  - Labels shrink to fit when there are more tasks.
-  - Long titles are shortened with "…".
-- Press **Spin** in the middle. The wheel spins for about 3 seconds and slows down to land on a random task.
-- After the spin:
-  - The **"💡 Do this one!"** card shows the chosen task.
-  - The cat announces it in its speech bubble: *"Do this one! 👉 Buy groceries"*.
-  - The chosen task is **highlighted in amber** in the list until you finish it.
-- If every Daily task is done, the wheel says *"All daily tasks are done! 🌱"* and asks you to add a new one to spin again.
-- Close the wheel with the ✕ button or the Spin Wheel button.
+- **Adding a task.** Type in the box at the bottom of a list and press Enter, or click the arrow button. New tasks appear at the top of the list. Empty tasks are ignored.
+- **Finishing a task.** Click the round checkbox next to it. A line is drawn across the title, as if you crossed it off with a pen, and the text fades. Changed your mind? Click the checkbox again to bring it back.
+- **Renaming a task.** Double-click its title, or click the pencil button. Type the new name and press Enter to save, or Escape to cancel.
+- **Deleting a task.** Click the trash can button. Tasks slide out of the list as they're removed.
+- **Filtering the list.** The three pills above each list let you see **All** tasks, only the **Active** (unfinished) ones, or only the **Done** ones.
+
+On a computer, the pencil and trash buttons stay hidden until you hover over a task, which keeps the list tidy. On a phone they're always visible, because phones can't hover.
+
+Everything is saved the moment you do it, so refreshing the page or closing the browser won't lose anything. reverb also notes the time you finish each task. The cat uses this to tell what you got done *today*.
 
 ---
 
-## 4. Learning panel and the focus timer
+## 3. The Daily list and the Spin Wheel
 
-The Learning panel is a cool card with violet accents: indigo in dark mode, lavender in light mode.
+The Daily list has a warm look with golden amber accents. In dark mode it's a deep plum color; in light mode it's a soft cream and peach.
 
-**Topics**
-- Next to the "Add a learning task…" box is a small **Topic** box (optional, up to 50 characters).
-- The topic appears as a colored badge on the task.
-- The same topic name (ignoring capital letters) always gets the same color, picked from violet, green, blue, pink and amber.
-- After you add a task, the topic box keeps its text, which is handy when adding several tasks for one subject.
-- Tasks without a topic are filed under **General** in the Brain.
+### The Spin Wheel
 
-**Focus timer** (the ring at the top of the panel)
-- **Start a session:**
-  - press **▶** on any unfinished learning task, or
-  - press the big **▶** in the ring, which starts on the first unfinished learning task.
-- **While it runs:**
-  - The ring fills up in violet and shows the time left (e.g. `24:58`) and the task's topic.
-  - The task row is highlighted.
-  - The cat says *"Focusing on Git rebase 🎧"*.
-- **Pause / Resume** with the big button. **Reset** (↺) puts the clock back to the full length.
-- **Choose the length:**
-  - Use the **− / +** buttons under the ring (5 minutes per click), or type any number and press Enter.
-  - Any whole number from **1 to 180 minutes** works. Bigger numbers become 180, and 0 or less becomes 1.
-  - Default is **25 minutes**.
-  - Your choice is remembered after a refresh.
-  - You can't change the length while the timer is running; pause or reset first.
-- **Keeps time accurately.** The timer works from the time it should end, not by counting ticks, so it stays accurate even if the browser tab is in the background.
-- **Keeps running across pages.** You can open the Brain page while it runs.
-- **If the task disappears** (it's finished or deleted mid-session), the timer stops by itself.
+Some days the hardest part is deciding what to do first. The **Spin Wheel** button at the top of the Daily list decides for you.
+
+1. Press **Spin Wheel**. A golden wheel opens with one slice for each unfinished daily task. With only a few tasks the labels are big and easy to read; with more tasks the text shrinks to fit. Very long titles are shortened with "…".
+2. Press **Spin** in the middle of the wheel. It spins for about three seconds and gradually slows down until the pointer lands on a task at random.
+3. The chosen task appears in a **"Do this one!"** card next to the wheel. The cat also announces it in its speech bubble, for example *"Do this one! 👉 Buy groceries"*.
+4. The chosen task is highlighted in amber in your list until you finish it, so you don't lose track of it.
+
+If every daily task is already done, the wheel tells you so (*"All daily tasks are done! 🌱"*) and asks you to add a new task before spinning again. You can close the wheel with the ✕ in its corner or by pressing the Spin Wheel button again.
 
 ---
 
-## 5. Teach the Mascot and the Brain
+## 4. The Learning list and the focus timer
 
-The idea: explaining what you learned helps you remember it, so reverb asks you to "teach the cat".
+The Learning list has a cooler look with violet accents: deep indigo in dark mode and soft lavender in light mode.
 
-**The "What did you learn?" pop-up appears when:**
+### Topics
+
+When you add a learning task, you can also type a **topic** in the small box next to it, such as "Python", "Git" or "Biology". Topics are optional and can be up to 50 characters long.
+
+Each topic appears as a small colored badge on the task. A given topic name always gets the same color, whether it's typed with capital letters or not, so all your "Python" tasks match. The colors are violet, green, blue, pink and amber.
+
+After you add a task, the topic box keeps what you typed, which saves time when you're adding several tasks for the same subject. Tasks without a topic are filed under **General**.
+
+### The focus timer
+
+At the top of the Learning list is a round focus timer for distraction-free study sessions.
+
+**Starting a session.** You can start one in two ways:
+- press the small **▶** button on any unfinished learning task, or
+- press the big **▶** button inside the ring, which starts on the first unfinished learning task in your list.
+
+**While a session is running:**
+- the violet ring slowly fills up, and the time left counts down in the middle (for example, `24:58`)
+- the topic you're studying is shown under the time
+- the task you're working on is highlighted in the list
+- the cat shows its support: *"Focusing on Git rebase 🎧"*
+
+**Pausing and resetting.** The big button pauses the session and resumes it from where you left off. The ↺ button resets the clock back to the full length.
+
+**Choosing how long a session lasts.** Under the ring is a small control that reads, for example, **[−] 25 min [+]**:
+- The **−** and **+** buttons shorten or lengthen the session by 5 minutes.
+- You can also click the number, type any length you like, and press Enter.
+- Any whole number of minutes from **1 to 180** works. If you type something bigger, reverb uses 180; if you type 0 or less, it uses 1.
+- The default is 25 minutes.
+- reverb remembers your chosen length, even after you refresh the page.
+- To avoid accidents, the length can't be changed while a session is running. Pause or reset the timer first.
+
+**Accurate timing.** The timer keeps accurate time even if you switch to another browser tab. It also keeps running if you move to another page in reverb, such as your Brain.
+
+If you finish or delete the task you were focusing on, the timer stops by itself.
+
+---
+
+## 5. Teaching the cat and your Brain
+
+A good way to remember something is to explain it to someone else. reverb turns this into a small habit: after you study, you "teach the cat" what you learned.
+
+### The "What did you learn?" question
+
+A small window pops up asking **"What did you learn?"** whenever:
 - a focus session runs out, or
 - you tick off a learning task.
 
-**Using the pop-up**
-- Write **one line** you learned (up to 300 characters) and press **Save Note**.
-- The cat replies *"Saved to your Python Brain shelf! 🧠✨"*.
-- **Skip**, ✕, or clicking outside the box closes it without saving.
+Write a single line about what you learned, up to 300 characters, and press **Save Note**. The cat thanks you with a message like *"Saved to your Python Brain shelf! 🧠✨"*.
 
-**The Brain page** (sidebar → Brain, or **View Notes** on the Your Brain card)
-- Your notes are grouped by **topic**, one card per topic, each with its colored badge and a note count.
-- The topic with the newest note comes first, and inside each topic the newest note is on top.
-- Each note shows the date and time it was written, in your local time.
-- **Delete a note:**
-  - Click the 🗑️ on a note (on desktop it shows on hover).
-  - Then confirm with **Yes**, or **No** to keep it.
-  - A topic disappears when its last note is deleted.
-- Deleting a *task* doesn't delete its notes. They stay in the Brain.
+If you'd rather not write anything this time, press **Skip**, the ✕, or anywhere outside the window, and nothing is saved.
+
+### Your Brain
+
+Every note you save goes into your **Brain**. You can open it from the Brain link in the sidebar, or from the **View Notes** button on the Your Brain card.
+
+- The Brain sorts your notes onto "shelves", one card per topic, each with the topic's colored badge and a count of its notes.
+- The topic you added to most recently is shown first, and within each topic the newest note is at the top.
+- Each note shows the date and time you wrote it.
+
+**Deleting a note.** Each note has a small trash can button (on a computer it appears when you hover over the note). Clicking it asks **"Delete?"** with **Yes** and **No**, so a stray click can never remove a note by accident. When you delete the last note on a topic, that topic's card disappears.
+
+Deleting a *task* doesn't delete the notes you wrote about it. What you learned stays in your Brain.
 
 ---
 
-## 6. The mascot
+## 6. Meet the cat
 
-A black cat with green eyes and a red scarf, lying on top of the panels. It reacts to **today's** progress, counting:
-- every unfinished task, plus
-- every task you finished **today** (tasks finished on earlier days don't count).
+The black cat with green eyes and a red scarf lies on top of your lists and reacts to **today's** progress. It looks at the tasks you still have to do and the tasks you finished today. Tasks you finished on earlier days don't count, so every day starts fresh.
 
-| Mood | When | What it looks like / says |
+| Mood | When it happens | What the cat does |
 |---|---|---|
-| **Empty** | No tasks for today at all | Bigger cat in the middle, happy eyes: *"All done! Go touch grass 🌱"* |
-| **Sleepy** | Tasks exist but none done today | Closed sleepy eyes: *"Dream big, study well 🌱"* |
-| **Happy** | Some done | Open eyes, bouncing: *"Nice rhythm! 2 of 5 done ✨"* |
-| **Celebrating** | All of today's tasks done | Joyful eyes, a hop, and a **confetti burst** 🎉: *"All done! Go touch grass 🌱"* |
+| **Relaxed** | You have no tasks for today at all | It sits larger in the middle of the screen with happy eyes and says *"All done! Go touch grass 🌱"* |
+| **Sleepy** | You have tasks, but haven't finished any yet today | It dozes with sleepy eyes and says *"Dream big, study well 🌱"* |
+| **Happy** | You've finished some of today's tasks | Its eyes are open, it bounces a little, and it keeps score, for example *"Nice rhythm! 2 of 5 done ✨"* |
+| **Celebrating** | You've finished every task for today | It hops with joy and a burst of **confetti** fills the screen 🎉 |
 
-- The confetti only fires when you *reach* "all done", not every time you open the page.
-- The tail wags and the scarf flutters all the time.
-- **Tap the cat:** its eyes pop wide open with a "!" and it hops.
-  - When sleepy: *"Huh?! I'm awake! 👀"*
-  - Otherwise: *"Hehe, that tickles! 😺"*
-- **Speech bubble priority:**
-  1. tap reaction
-  2. short messages (like "Saved to your … Brain shelf!", which disappear after 3 seconds)
-  3. the focus-timer message
-  4. the Spin Wheel pick
-  5. the mood line
+The confetti only appears at the moment you finish your last task, not every time you open the app.
 
----
+The cat is always a little alive: its tail wags and its scarf flutters in the breeze.
 
-## 7. Summary cards
+**Tap the cat** and its eyes pop wide open with a surprised "!" as it hops up. If it was dozing, it says *"Huh?! I'm awake! 👀"*; otherwise it giggles *"Hehe, that tickles! 😺"*.
 
-- **Your Progress:** how many tasks are done out of all tasks in both panels, with an animated bar and a percentage.
-- **Your Brain:** the number of notes and topics, plus a **View Notes →** button that opens the Brain page.
+**What the cat says.** The speech bubble shows the most important thing at the moment, in this order:
+1. its reaction when you tap it
+2. short messages, such as confirming a saved note (these disappear after three seconds)
+3. the task you're focusing on
+4. the Spin Wheel's pick
+5. its usual mood message
 
 ---
 
-## 8. Light and dark mode
+## 7. Progress at a glance
 
-- Switch with the ☀️ / 🌙 pill in the sidebar (top bar on phones).
-- **Dark mode** (default): midnight purple, with the night sky.
-- **Light mode:** soft lavender page and white cards, with the day sky.
-- **The panels keep their own personalities in both modes:**
-  - **Daily** is warm and amber.
-  - **Learning** is cool and violet.
-- **What doesn't change:**
-  - The sidebar and the cat's speech bubble stay dark in both modes.
-  - The Spin Wheel stays amber.
-- **Remembered.** Your choice is saved, and it's applied before the page appears, so light mode doesn't flash dark on refresh.
-- **How it works:**
-  - Every color has a job name (like `bg-page` or `text-dp-ink`) defined in `frontend/src/index.css`, with one value for dark and one for light.
-  - The switch sets `data-theme="light"` on the page, which swaps them all at once.
+Below the two lists are two summary cards:
+- **Your Progress** shows how many tasks you've finished out of all the tasks in both lists, with a progress bar and a percentage.
+- **Your Brain** shows how many notes you've saved and across how many topics, with a **View Notes** button that takes you to your Brain.
+
+---
+
+## 8. Light mode and dark mode
+
+reverb comes in two looks, and you can switch between them at any time with the sun-and-moon switch in the sidebar (or in the top bar on a phone).
+
+- **Dark mode** is the default. It's a calm midnight purple with the night sky in the background.
+- **Light mode** is bright and airy: a soft lavender page with white cards and the daytime sky.
+
+In both modes the two lists keep their own personalities: Daily is always warm and golden, and Learning is always cool and violet. A few things look the same in both modes on purpose: the sidebar and the cat's speech bubble stay dark, and the Spin Wheel stays golden.
+
+reverb remembers which mode you chose. It applies it the instant the page opens, so the screen doesn't flash dark before switching to light.
 
 ---
 
 ## 9. Settings and About
 
-- **Settings:** set your **display name** (default "Allen"). It's saved in the browser.
-- **About:** a short description of reverb.
+- **Settings** lets you change your display name. It's saved in your browser.
+- **About** gives a short description of reverb.
 
 ---
 
-## 10. What is saved where
+## 10. What reverb remembers
 
-| Data | Where | Survives refresh? |
+| What | Where it's kept | Still there after a refresh? |
 |---|---|---|
-| Tasks (title, panel, topic, done, dates) | SQLite database (`backend/instance/todo.db`) | ✅ |
-| Brain notes | SQLite database | ✅ |
-| Theme (light/dark) | Browser `localStorage` (`theme`) | ✅ (this browser only) |
-| Focus length | Browser `localStorage` (`focusMinutes`) | ✅ (this browser only) |
-| Display name | Browser `localStorage` (`userName`) | ✅ (this browser only) |
-| Running timer, filters, wheel pick | Memory only | ❌ resets on refresh |
+| Your tasks: titles, lists, topics, whether they're done, and when | In reverb's database | Yes |
+| Your Brain notes | In reverb's database | Yes |
+| Light or dark mode | In your browser | Yes, in the same browser |
+| Your focus session length | In your browser | Yes, in the same browser |
+| Your display name | In your browser | Yes, in the same browser |
+| A running timer, list filters, and the Spin Wheel's pick | Only while the page is open | No, these start fresh |
+
+Settings kept "in your browser" belong to that browser only. If you open reverb on a different browser or device, those settings start from their defaults, but your tasks and notes are still there.
 
 ---
 
-## 11. API reference
+## 11. For developers: the API
 
-The Flask backend runs on `http://localhost:5000`. All data is JSON. Errors come back as `{"error": "message"}`.
+The frontend talks to a small Flask backend that runs at `http://localhost:5000`. All requests and responses use JSON. If something goes wrong, the backend replies with a message in the form `{"error": "what went wrong"}`.
 
 ### Tasks
 
-| Method | URL | What it does |
+| Method | Address | What it does |
 |---|---|---|
-| `GET` | `/api/tasks` | All tasks, newest first. Add `?panel=daily` or `?panel=learning` to get one panel's tasks. |
-| `POST` | `/api/tasks` | Create a task. Body: `{"title": "...", "panel": "daily" or "learning", "topic": "..." (optional, learning only)}`. Returns **201**. |
-| `PATCH` | `/api/tasks/<id>` | Change `title`, `topic` and/or `done`. Setting `done` also sets or clears `completed_at`. |
-| `DELETE` | `/api/tasks/<id>` | Delete a task. Its Brain notes are kept, just unlinked. Returns **204**. |
+| `GET` | `/api/tasks` | Returns all tasks, newest first. Add `?panel=daily` or `?panel=learning` to get just one list. |
+| `POST` | `/api/tasks` | Creates a task. Send `{"title": "...", "panel": "daily"}` or `"learning"`. Learning tasks can also include a `"topic"`. Replies with status 201 (Created). |
+| `PATCH` | `/api/tasks/<id>` | Changes a task's `title`, `topic` or `done` status. Marking a task done records the time it was finished; marking it not done clears that time. |
+| `DELETE` | `/api/tasks/<id>` | Deletes a task. Any Brain notes written about it are kept. Replies with status 204 (No Content). |
 
-A task looks like this:
+Here is what a task looks like:
 
 ```json
 {
@@ -248,68 +252,91 @@ A task looks like this:
 
 ### Brain notes
 
-| Method | URL | What it does |
+| Method | Address | What it does |
 |---|---|---|
-| `GET` | `/api/brain` | All notes grouped by topic: `[{"topic": "Python", "notes": [...]}, ...]`. |
-| `POST` | `/api/brain` | Add a note. Body: `{"task_id": 3, "note": "..."}`. The note is required and at most 300 characters. The topic is copied from the task, or "General". Returns **201**. |
-| `DELETE` | `/api/brain/<id>` | Delete a note. Returns **204**, or **404** if it doesn't exist. |
+| `GET` | `/api/brain` | Returns all notes grouped by topic, like `[{"topic": "Python", "notes": [...]}]`. |
+| `POST` | `/api/brain` | Saves a note. Send `{"task_id": 3, "note": "..."}`. The note can't be empty and can be at most 300 characters. The topic is taken from the task, or set to "General" if the task has none. Replies with status 201 (Created). |
+| `DELETE` | `/api/brain/<id>` | Deletes a note. Replies with status 204, or 404 (Not Found) if there's no such note. |
 
 ---
 
-## 12. Tech stack and project structure
+## 12. For developers: how it's built
 
-**Backend**
-- Python, Flask, Flask-SQLAlchemy, SQLite, Flask-CORS
+**Backend:**
+- Python with Flask, a small web framework
+- Flask-SQLAlchemy to work with the database
+- SQLite as the database itself
+- Flask-CORS so the frontend is allowed to talk to it
 
-**Frontend**
-- React and Vite
-- Tailwind CSS v4 (styling)
-- Framer Motion (animations)
-- canvas-confetti (the celebration)
-- lucide-react (icons)
-- oxlint (code checker)
+**Frontend:**
+- React for the user interface, run and built with Vite
+- Tailwind CSS for styling
+- Framer Motion for the animations
+- canvas-confetti for the celebration
+- lucide-react for the icons
+- oxlint for checking the code
 
 ```
 reverb/
 ├── backend/
-│   ├── app.py            # the API routes
-│   ├── models.py         # Task and BrainNote database tables
-│   └── requirements.txt
+│   ├── app.py            # the API: every address the frontend can call
+│   ├── models.py         # the database tables: Task and BrainNote
+│   └── requirements.txt  # the Python packages to install
 ├── frontend/
 │   ├── index.html
-│   ├── vite.config.js    # sends /api requests to Flask
+│   ├── vite.config.js    # passes /api requests on to the Flask backend
 │   └── src/
-│       ├── App.jsx           # main component: holds tasks, notes, timer, theme
-│       ├── api.js            # every call to the backend
-│       ├── useFocusTimer.js  # the focus timer logic (a custom hook)
-│       ├── storage.js        # save/load small settings in the browser
-│       ├── topics.js         # topic badge colors
-│       ├── index.css         # theme colors (dark + light) and animations
-│       ├── components/       # Sidebar, DailyPanel, LearningPanel, TaskList,
-│       │                     # TaskItem, SpinWheel, FocusTimer, TeachModal,
-│       │                     # Mascot, SkyBackdrop, ProgressCard, BrainCard
-│       └── pages/            # Brain, Settings, About
-├── progress.md           # build checklist
-└── FEATURES.md           # this file
+│       ├── App.jsx           # the main component: holds tasks, notes, timer and theme
+│       ├── api.js            # every call to the backend, in one place
+│       ├── useFocusTimer.js  # the focus timer's logic
+│       ├── storage.js        # saves small settings in the browser
+│       ├── topics.js         # picks the color for each topic badge
+│       ├── index.css         # the dark and light color themes, plus animations
+│       ├── components/       # the building blocks: sidebar, lists, task rows,
+│       │                     # Spin Wheel, focus timer, "What did you learn?" window,
+│       │                     # the cat, the sky, and the summary cards
+│       └── pages/            # the Brain, Settings and About pages
+├── progress.md           # the build checklist
+└── FEATURES.md           # this document
 ```
 
 ---
 
-## 13. Running it locally
+## 13. Running reverb on your own computer
 
-Open two terminals.
+You'll need Python 3 and Node.js installed. reverb runs as two parts at the same time, so open two terminal windows.
 
-**Backend:**
-
-```bash
-cd ~/work/reverb/backend
-source venv/bin/activate      # run "deactivate" first if another venv is active
-python app.py                 # http://localhost:5000
-```
-
-**Frontend:**
+**In the first terminal, start the backend.** The first time only, create a virtual environment and install the Python packages:
 
 ```bash
-cd ~/work/reverb/frontend
-npm run dev                   # open http://localhost:5173
+cd reverb/backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 ```
+
+After that, starting it again only takes this:
+
+```bash
+cd reverb/backend
+source venv/bin/activate
+python app.py
+```
+
+The backend is now running at `http://localhost:5000`. If you already have a different Python virtual environment active, run `deactivate` first.
+
+**In the second terminal, start the frontend.** The first time only, install the packages:
+
+```bash
+cd reverb/frontend
+npm install
+```
+
+Then start it:
+
+```bash
+cd reverb/frontend
+npm run dev
+```
+
+Now open **http://localhost:5173** in your browser, and reverb is ready to use.
