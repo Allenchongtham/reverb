@@ -33,7 +33,7 @@ export default function LearningPanel({ tasks, onAdd, onChange, onDelete }) {
         tasks={tasks}
         filter={filter}
         setFilter={setFilter}
-        variant="dark"
+        variant="learning"
         emptyLabel="study tasks"
         onChange={onChange}
         onDelete={onDelete}

@@ -14,10 +14,13 @@ export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel
     return true
   })
 
-  const pillActive =
-    variant === 'light' ? 'bg-[#1E1936] text-white shadow-sm' : 'bg-[#131024] text-white border border-[#52468C]'
-  const pillIdle =
-    variant === 'light' ? 'bg-white/75 text-[#5C537A] hover:bg-white' : 'bg-[#2B244D]/70 text-[#ABA2D6] hover:text-white'
+  const isDaily = variant === 'daily'
+  const pillActive = isDaily
+    ? 'bg-[#F6B253] text-[#2A1B0C] shadow-sm'
+    : 'bg-[#131024] text-white border border-[#52468C]'
+  const pillIdle = isDaily
+    ? 'bg-[#3A2A40]/70 text-[#C9B3C4] hover:text-white'
+    : 'bg-[#2B244D]/70 text-[#ABA2D6] hover:text-white'
 
   return (
     <>
@@ -55,7 +58,7 @@ export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel
           </AnimatePresence>
         </ul>
       ) : (
-        <p className={`mb-4 py-6 text-center text-xs font-bold ${variant === 'light' ? 'text-[#7A7099]' : 'text-[#8B82B8]'}`}>
+        <p className={`mb-4 py-6 text-center text-xs font-bold ${isDaily ? 'text-[#A08A9C]' : 'text-[#8B82B8]'}`}>
           {tasks.length === 0 ? `No ${emptyLabel} yet. Add one below!` : `No ${filter} ${emptyLabel} here.`}
         </p>
       )}

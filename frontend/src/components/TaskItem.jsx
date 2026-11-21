@@ -3,21 +3,22 @@ import { Check, Edit3, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { topicBadge } from '../topics'
 
-// The Daily panel is a light card and the Learning panel is a dark card,
-// so a task row has two color "variants". Everything else is shared.
+// The Daily panel is a warm plum card with amber accents and the Learning
+// panel is a cool indigo card with violet accents, so a task row has two
+// color "variants". Everything else is shared.
 const STYLES = {
-  light: {
-    row: 'bg-white/80 hover:bg-white border-[#E5DDF5]',
-    rowHighlighted: 'bg-[#FEF3C7] border-[#F59E0B] ring-2 ring-[#F59E0B]/30', // amber, for the wheel's pick
-    checkDone: 'bg-[#1E1936] border-[#1E1936] text-white',
-    checkTodo: 'border-[#B8AED4] hover:border-[#1E1936]',
-    title: 'text-[#231D38]',
-    titleDone: 'text-[#988FB5]',
-    editInput: 'bg-[#F5F2FC] border-[#7C5CFF] text-[#231D38]',
-    editButton: 'hover:bg-[#EDE7FA] text-[#5C537A]',
-    deleteButton: 'hover:bg-red-100 text-red-500',
+  daily: {
+    row: 'bg-[#241A2B]/85 hover:bg-[#2D2135] border-[#3E2C45]',
+    rowHighlighted: 'bg-[#3A2A1A] border-[#F59E0B] ring-2 ring-[#F59E0B]/30', // amber, for the wheel's pick
+    checkDone: 'bg-[#F6B253] border-[#F6B253] text-[#2A1B0C]',
+    checkTodo: 'border-[#7A5F78] hover:border-[#F6B253]',
+    title: 'text-[#FBF3EA]',
+    titleDone: 'text-[#8C7487]',
+    editInput: 'bg-[#1A1220] border-[#F6B253] text-white',
+    editButton: 'hover:bg-white/10 text-[#C9B3C4]',
+    deleteButton: 'hover:bg-red-500/20 text-red-400',
   },
-  dark: {
+  learning: {
     row: 'bg-[#19142E]/85 hover:bg-[#221C3D] border-[#2F2757]',
     rowHighlighted: 'bg-[#2D2457] border-[#8B5CF6]',
     checkDone: 'bg-[#7C5CFF] border-[#7C5CFF] text-white',

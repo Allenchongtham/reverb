@@ -4,7 +4,7 @@ import { useState } from 'react'
 import SpinWheel from './SpinWheel'
 import TaskList from './TaskList'
 
-// The light lavender "Daily" card. The tasks themselves live in App
+// The warm plum "Daily" card (amber accents). The tasks themselves live in App
 // (so the mascot and progress bar can see both panels); this panel just
 // shows them and asks App to add/change/delete.
 // `pickedTask` / `onPick`: the task the Spin Wheel chose (also stored in App,
@@ -25,16 +25,16 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
   }
 
   return (
-    <section className="rounded-[28px] border border-white/70 bg-gradient-to-b from-[#EDE6FA] via-[#F4EFFC] to-[#FBF8FF] p-5 text-[#231D38] shadow-[0_18px_40px_rgba(12,9,28,0.35)] sm:p-6">
+    <section className="rounded-[28px] border border-[#4A3350] bg-gradient-to-b from-[#2F2036] to-[#1E1524] p-5 text-[#FBF3EA] shadow-[0_18px_40px_rgba(10,7,24,0.5)] sm:p-6">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-2xl border border-[#F6C88F] bg-[#FDE4C3] text-[#B45309] shadow-sm">
+          <div className="flex size-11 items-center justify-center rounded-2xl border border-[#7A5530] bg-[#3D2A1C] text-[#F6B253]">
             <Calendar className="size-5" />
           </div>
           <div>
-            <h2 className="text-xl leading-tight font-extrabold text-[#1E1936]">Daily</h2>
-            <p className="text-xs font-semibold text-[#645B82]">Get through your day!</p>
+            <h2 className="text-xl leading-tight font-extrabold">Daily</h2>
+            <p className="text-xs font-semibold text-[#C9B3C4]">Get through your day!</p>
           </div>
         </div>
 
@@ -62,7 +62,7 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
         tasks={tasks}
         filter={filter}
         setFilter={setFilter}
-        variant="light"
+        variant="daily"
         emptyLabel="daily tasks"
         onChange={onChange}
         onDelete={onDelete}
@@ -70,17 +70,17 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
 
       {/* Add-task pill input */}
       <form onSubmit={handleAdd} className="relative">
-        <Plus className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#7C729C]" />
+        <Plus className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#A08A9C]" />
         <input
           value={newTitle}
           onChange={(event) => setNewTitle(event.target.value)}
           placeholder="Add a daily task..."
-          className="w-full rounded-full border border-[#DFD6F2] bg-white py-3 pr-12 pl-10 text-sm font-bold text-[#231D38] placeholder-[#8E84AD] shadow-sm outline-none focus:border-[#7C5CFF]"
+          className="w-full rounded-full border border-[#4A3350] bg-[#1A1220] py-3 pr-12 pl-10 text-sm font-bold text-white placeholder-[#8C7487] outline-none focus:border-[#F6B253]"
         />
         <button
           type="submit"
           aria-label="Add daily task"
-          className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#1E1936] text-white transition-colors hover:bg-[#312957]"
+          className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#F6B253] text-[#2A1B0C] transition-colors hover:bg-[#F8C273]"
         >
           <ArrowRight className="size-4" />
         </button>

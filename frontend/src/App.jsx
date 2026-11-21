@@ -126,7 +126,7 @@ export default function App() {
                 <button
                   onClick={() => setMobileTab('daily')}
                   className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition-all ${
-                    mobileTab === 'daily' ? 'bg-[#F5F0FF] text-[#231D38] shadow' : 'text-[#B2A9D9]'
+                    mobileTab === 'daily' ? 'bg-[#F6B253] text-[#2A1B0C] shadow' : 'text-[#B2A9D9]'
                   }`}
                 >
                   Daily ({countDone(dailyTasks)}/{dailyTasks.length})
