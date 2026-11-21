@@ -55,7 +55,7 @@ Completed items are ~~crossed out~~.
 - ~~Celebrating + confetti when all are done~~
 - ~~Large mascot with a friendly message when the list is empty~~
 - ~~Speech bubble, bounce/tilt, wagging tail and scarf (Framer Motion)~~
-- ~~Redrawn as a sitting black cat with green eyes and a green & white scarf~~
+- ~~Green eyes (original lying-down cat with red scarf)~~
 - ~~Tap the cat: eyes pop wide open, it hops and talks back~~
 
 ### Daily Panel: Spin the Wheel

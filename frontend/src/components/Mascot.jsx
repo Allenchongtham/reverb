@@ -96,19 +96,19 @@ export default function Mascot({ tasks, ready }) {
         particleCount: 80,
         spread: 70,
         origin: { y: 0.35 },
-        colors: ['#8B5CF6', '#22C55E', '#F6B253', '#EC4899'],
+        colors: ['#8B5CF6', '#F6B253', '#10B981', '#EC4899'],
       })
     }
     wasCelebrating.current = celebrating
   }, [ready, mood])
 
   // Avoid flashing the "empty" cat before tasks have loaded
-  if (!ready) return <div className="h-32 sm:h-36" />
+  if (!ready) return <div className="h-28" />
 
   return (
     <div
       className={`relative z-20 flex select-none ${
-        isLarge ? 'my-4 flex-col items-center gap-2' : 'items-end justify-end pr-4 sm:pr-8'
+        isLarge ? 'my-4 flex-col items-center gap-3' : 'items-end justify-end pr-4 sm:pr-6'
       }`}
     >
       {/* Speech bubble. The `key` changes with the text, so AnimatePresence
@@ -121,7 +121,7 @@ export default function Mascot({ tasks, ready }) {
           exit={{ opacity: 0, y: -4, scale: 0.95 }}
           transition={{ duration: 0.22 }}
           className={`relative max-w-[230px] rounded-2xl border border-[#473D7A] bg-[#272144]/95 px-4 py-2.5 text-[#F3EFFF] shadow-lg backdrop-blur-md ${
-            isLarge ? 'mb-1' : 'mr-1 mb-16 -rotate-3 sm:mb-20'
+            isLarge ? 'mb-1' : 'mr-2 mb-7 -rotate-3 sm:mb-9'
           }`}
         >
           <p className="text-center text-xs leading-snug font-bold sm:text-[13px]">{speech}</p>
@@ -137,7 +137,7 @@ export default function Mascot({ tasks, ready }) {
       <motion.div
         variants={CAT_MOTION}
         animate={mood}
-        className={isLarge ? 'h-44 w-40' : '-mb-2 h-32 w-28 sm:h-36 sm:w-32'}
+        className={isLarge ? 'h-32 w-48' : '-mb-3 h-28 w-40 sm:w-44'}
       >
         <motion.button
           key={pokeCount} // a new key replays the hop animation on every tap
@@ -146,7 +146,7 @@ export default function Mascot({ tasks, ready }) {
           aria-label="Pet the cat"
           title="Pet me!"
           initial={false}
-          animate={pokeCount > 0 ? { y: [0, -14, 0], rotate: [0, -4, 3, 0] } : undefined}
+          animate={pokeCount > 0 ? { y: [0, -12, 0], rotate: [0, -4, 3, 0] } : undefined}
           transition={{ duration: 0.45, ease: 'easeOut' }}
           whileTap={{ scale: 0.92 }}
           className="size-full cursor-pointer touch-manipulation rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/60"
@@ -159,111 +159,109 @@ export default function Mascot({ tasks, ready }) {
 }
 
 // ---------------------------------------------------------------------------
-// The cat drawing: a black cat sitting upright with a green & white striped
-// scarf. `face` picks the eyes; `cheerful` makes the tail and scarf move more.
+// The cat drawing (SVG from the UI design, with green eyes). Only the eyes
+// and sparkles change between moods; the tail and scarf wag faster when happy.
 // ---------------------------------------------------------------------------
 
-const STRIPE_WHITE = '#EEF7EE'
-const SCARF_GREEN = '#22A447'
+const EYE_GREEN = '#4ADE80'
 
+// `face` picks the eyes (the mood, or "surprised" right after a tap).
+// `cheerful` makes the tail and scarf wag more.
 function CatDrawing({ face, cheerful }) {
+
   return (
-    <svg viewBox="0 0 160 185" className="size-full overflow-visible drop-shadow-[0_0_16px_rgba(139,92,246,0.45)]">
+    <svg viewBox="0 0 220 135" className="size-full overflow-visible drop-shadow-[0_10px_18px_rgba(10,8,24,0.65)]">
       <defs>
         <linearGradient id="catFur" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#24202f" />
-          <stop offset="100%" stopColor="#0e0c14" />
+          <stop offset="0%" stopColor="#262238" />
+          <stop offset="100%" stopColor="#141122" />
         </linearGradient>
-        <radialGradient id="catGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="eyeGreen" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#BBF7A6" />
-          <stop offset="55%" stopColor="#34D058" />
-          <stop offset="100%" stopColor="#15803D" />
-        </radialGradient>
-        {/* Clip paths: the stripes are drawn as plain rectangles, then
-            "clipped" so they only show inside the scarf shapes. */}
-        <clipPath id="scarfWrapClip">
-          <path d="M44 90 C60 102, 100 102, 116 90 L118 103 C102 116, 58 116, 42 103 Z" />
-        </clipPath>
-        <clipPath id="scarfEndClip">
-          <path d="M98 102 C108 104, 120 102, 128 98 L136 138 C126 142, 116 144, 110 144 Z" />
-        </clipPath>
+        <linearGradient id="scarfRed" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#E14B3B" />
+          <stop offset="100%" stopColor="#C9382A" />
+        </linearGradient>
       </defs>
 
-      {/* Soft purple glow behind the cat */}
-      <circle cx="80" cy="100" r="78" fill="url(#catGlow)" />
-
-      {/* Body (sitting) */}
-      <path
-        d="M50 168 C42 136, 50 104, 80 98 C110 104, 118 136, 110 168 Z"
-        fill="url(#catFur)"
-        stroke="#3A3450"
-        strokeWidth="1.5"
-      />
-      {/* Chest fluff */}
-      <path
-        d="M72 122 L76 128 L80 121 L84 128 L88 122"
-        fill="none"
-        stroke="#34304a"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.5"
-      />
-
-      {/* Tail curling around the front (sways) */}
+      {/* Curled tail (wags) */}
       <motion.path
-        d="M108 158 C134 160, 142 176, 118 180 C96 183, 60 182, 36 174"
+        d="M178 106 C206 105, 214 82, 198 73 C187 67, 182 80, 193 85"
         fill="none"
-        stroke="#17141F"
-        strokeWidth="10"
+        stroke="#1B172B"
+        strokeWidth="12"
         strokeLinecap="round"
-        animate={{ rotate: cheerful ? [-3, 4, -3] : [-1, 1.5, -1] }}
-        transition={{ duration: cheerful ? 1.6 : 3, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ originX: '108px', originY: '158px' }}
+        animate={{ rotate: cheerful ? [-4, 8, -4] : [-1, 2, -1] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ originX: '178px', originY: '106px' }}
       />
 
-      {/* Front paws */}
-      <ellipse cx="68" cy="168" rx="11" ry="7" fill="#1a1724" stroke="#3A3450" strokeWidth="1.5" />
-      <ellipse cx="92" cy="168" rx="11" ry="7" fill="#1a1724" stroke="#3A3450" strokeWidth="1.5" />
-      <path d="M65 166 L65 171 M71 166 L71 171 M89 166 L89 171 M95 166 L95 171" stroke="#3A3450" strokeWidth="1.2" />
+      {/* Body */}
+      <path
+        d="M52 108 C50 74, 86 58, 134 62 C172 65, 190 86, 184 110 C180 120, 62 120, 52 108 Z"
+        fill="url(#catFur)"
+        stroke="#342D52"
+        strokeWidth="2"
+      />
+
+      {/* Striped scarf */}
+      <g>
+        <path
+          d="M46 78 C64 90, 108 88, 122 74 C126 83, 122 95, 110 98 C86 104, 54 98, 44 88 Z"
+          fill="url(#scarfRed)"
+          stroke="#8F241B"
+          strokeWidth="1.5"
+        />
+        <path d="M64 84 L61 96 M84 85 L82 98 M104 82 L104 95" stroke="#F59E0B" strokeWidth="5" strokeLinecap="round" />
+        {/* Scarf end (sways) */}
+        <motion.g
+          animate={{ rotate: cheerful ? [-3, 5, -3] : [0, 2, 0] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ originX: '112px', originY: '88px' }}
+        >
+          <path
+            d="M110 86 L146 95 L140 112 L105 100 Z"
+            fill="url(#scarfRed)"
+            stroke="#8F241B"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d="M122 90 L118 103 M134 93 L130 107" stroke="#F59E0B" strokeWidth="4.5" strokeLinecap="round" />
+          <path
+            d="M145 97 L151 98 M143 103 L150 105 M141 109 L147 112"
+            stroke="#F59E0B"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </motion.g>
+      </g>
 
       {/* Head */}
       <g>
-        {/* Ears with pink insides */}
-        <path d="M47 58 L45 20 L74 42 Z" fill="#1a1724" stroke="#3A3450" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M51 50 L50 28 L67 42 Z" fill="#A0526D" opacity="0.75" />
-        <path d="M113 58 L115 20 L86 42 Z" fill="#1a1724" stroke="#3A3450" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M109 50 L110 28 L93 42 Z" fill="#A0526D" opacity="0.75" />
+        {/* Ears */}
+        <path d="M44 48 L39 14 L68 33 Z" fill="#1E1A2E" stroke="#342D52" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M46 42 L43 22 L61 34 Z" fill="#9D5C74" opacity="0.7" />
+        <path d="M96 33 L123 14 L118 48 Z" fill="#1E1A2E" stroke="#342D52" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M102 34 L119 22 L115 42 Z" fill="#9D5C74" opacity="0.7" />
 
-        <ellipse cx="80" cy="68" rx="38" ry="32" fill="url(#catFur)" stroke="#3A3450" strokeWidth="1.5" />
-        {/* Fluffy tuft on top */}
-        <path
-          d="M70 39 L74 33 L78 39 L82 32 L86 39"
-          fill="none"
-          stroke="#3A3450"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <ellipse cx="81" cy="58" rx="41" ry="31" fill="url(#catFur)" stroke="#342D52" strokeWidth="2" />
+        <path d="M76 28 L81 36 L86 28" fill="none" stroke="#3E3661" strokeWidth="2" strokeLinecap="round" />
 
         {/* Whiskers */}
         <path
-          d="M44 76 L28 73 M44 81 L29 83 M116 76 L132 73 M116 81 L131 83"
-          stroke="#4B4560"
-          strokeWidth="1.3"
+          d="M39 58 L23 55 M39 64 L24 66 M123 58 L139 55 M123 64 L138 66"
+          stroke="#5A5082"
+          strokeWidth="1.6"
           strokeLinecap="round"
         />
 
-        {/* Nose + mouth */}
-        <polygon points="77,80 83,80 80,83.5" fill="#4A4356" />
+        {/* Cheeks, nose, mouth */}
+        <ellipse cx="56" cy="65" rx="6" ry="3.2" fill="#F472B6" opacity="0.35" />
+        <ellipse cx="106" cy="65" rx="6" ry="3.2" fill="#F472B6" opacity="0.35" />
+        <polygon points="78,61 84,61 81,64.5" fill="#F472B6" />
         <path
-          d="M76 87 Q78.5 89.5 80 86 Q81.5 89.5 84 87"
+          d="M75 67 Q78 70 81 66 Q84 70 87 67"
           fill="none"
-          stroke="#5A5270"
-          strokeWidth="1.4"
+          stroke="#B8AFD9"
+          strokeWidth="1.8"
           strokeLinecap="round"
         />
 
@@ -274,55 +272,9 @@ function CatDrawing({ face, cheerful }) {
         {face === 'surprised' && <SurprisedEyes />}
       </g>
 
-      {/* Green & white striped scarf wrapped around the neck */}
-      <g>
-        <path
-          d="M44 90 C60 102, 100 102, 116 90 L118 103 C102 116, 58 116, 42 103 Z"
-          fill={SCARF_GREEN}
-        />
-        <g clipPath="url(#scarfWrapClip)">
-          {[46, 60, 74, 88, 102, 116].map((x) => (
-            <rect key={x} x={x} y="85" width="7" height="35" fill={STRIPE_WHITE} />
-          ))}
-        </g>
-        <path
-          d="M44 90 C60 102, 100 102, 116 90 L118 103 C102 116, 58 116, 42 103 Z"
-          fill="none"
-          stroke="#146B2E"
-          strokeWidth="1.2"
-        />
-
-        {/* Hanging scarf end (sways) */}
-        <motion.g
-          animate={{ rotate: cheerful ? [-3, 5, -3] : [0, 2, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ originX: '100px', originY: '102px' }}
-        >
-          <path
-            d="M98 102 C108 104, 120 102, 128 98 L136 138 C126 142, 116 144, 110 144 Z"
-            fill={SCARF_GREEN}
-          />
-          <g clipPath="url(#scarfEndClip)">
-            {[107, 120, 133].map((y) => (
-              <rect key={y} x="90" y={y} width="55" height="7" fill={STRIPE_WHITE} transform={`rotate(-8 115 ${y})`} />
-            ))}
-          </g>
-          <path
-            d="M98 102 C108 104, 120 102, 128 98 L136 138 C126 142, 116 144, 110 144 Z"
-            fill="none"
-            stroke="#146B2E"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-          />
-          {/* Fringe */}
-          <path
-            d="M113 144 L112 151 M119 143 L119 150 M125 142 L126 149 M131 140 L133 147"
-            stroke={SCARF_GREEN}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </motion.g>
-      </g>
+      {/* Front paws resting on the card edge */}
+      <ellipse cx="54" cy="115" rx="13" ry="6.5" fill="#231E36" stroke="#3B335C" strokeWidth="1.5" />
+      <ellipse cx="86" cy="116" rx="13" ry="6.5" fill="#231E36" stroke="#3B335C" strokeWidth="1.5" />
     </svg>
   )
 }
@@ -331,10 +283,10 @@ function CatDrawing({ face, cheerful }) {
 function SleepyEyes() {
   return (
     <g>
-      <path d="M57 67 Q65 73 73 67" fill="none" stroke="#6FD48A" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M87 67 Q95 73 103 67" fill="none" stroke="#6FD48A" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M56 56 Q63 62 70 56" fill="none" stroke={EYE_GREEN} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M92 56 Q99 62 106 56" fill="none" stroke={EYE_GREEN} strokeWidth="2.6" strokeLinecap="round" />
       <motion.text
-        x="122"
+        x="130"
         y="32"
         fill="#9D8DF1"
         fontSize="13"
@@ -345,7 +297,7 @@ function SleepyEyes() {
         z
       </motion.text>
       <motion.text
-        x="133"
+        x="141"
         y="19"
         fill="#C4B5FD"
         fontSize="16"
@@ -359,31 +311,31 @@ function SleepyEyes() {
   )
 }
 
-// Big round green eyes
+// Open green eyes
 function OpenEyes() {
   return (
     <g>
-      <ellipse cx="65" cy="67" rx="8.5" ry="9.5" fill="url(#eyeGreen)" />
-      <ellipse cx="65" cy="68" rx="3.6" ry="6.5" fill="#0B0A10" />
-      <circle cx="62.5" cy="63.5" r="2.2" fill="#FFFFFF" />
-      <ellipse cx="95" cy="67" rx="8.5" ry="9.5" fill="url(#eyeGreen)" />
-      <ellipse cx="95" cy="68" rx="3.6" ry="6.5" fill="#0B0A10" />
-      <circle cx="92.5" cy="63.5" r="2.2" fill="#FFFFFF" />
+      <ellipse cx="63" cy="54" rx="5.5" ry="6.2" fill={EYE_GREEN} />
+      <ellipse cx="63" cy="54" rx="2.2" ry="4.8" fill="#141122" />
+      <circle cx="61.2" cy="51.8" r="1.6" fill="#FFFFFF" />
+      <ellipse cx="99" cy="54" rx="5.5" ry="6.2" fill={EYE_GREEN} />
+      <ellipse cx="99" cy="54" rx="2.2" ry="4.8" fill="#141122" />
+      <circle cx="97.2" cy="51.8" r="1.6" fill="#FFFFFF" />
     </g>
   )
 }
 
-// Wide-open startled eyes (after a tap) + a little "!"
+// Wide-open startled eyes (after a tap): bigger, with small round pupils, plus a "!"
 function SurprisedEyes() {
   return (
     <g>
-      <ellipse cx="65" cy="66" rx="10.5" ry="11.5" fill="url(#eyeGreen)" stroke="#0B0A10" strokeWidth="0.8" />
-      <circle cx="65" cy="67" r="3.2" fill="#0B0A10" />
-      <circle cx="62" cy="62" r="2.6" fill="#FFFFFF" />
-      <ellipse cx="95" cy="66" rx="10.5" ry="11.5" fill="url(#eyeGreen)" stroke="#0B0A10" strokeWidth="0.8" />
-      <circle cx="95" cy="67" r="3.2" fill="#0B0A10" />
-      <circle cx="92" cy="62" r="2.6" fill="#FFFFFF" />
-      <text x="124" y="34" fill="#FBBF24" fontSize="20" fontWeight="900">
+      <ellipse cx="63" cy="53" rx="7.5" ry="8.5" fill={EYE_GREEN} stroke="#0B0A10" strokeWidth="0.8" />
+      <circle cx="63" cy="54" r="2.4" fill="#141122" />
+      <circle cx="60.6" cy="50.4" r="2" fill="#FFFFFF" />
+      <ellipse cx="99" cy="53" rx="7.5" ry="8.5" fill={EYE_GREEN} stroke="#0B0A10" strokeWidth="0.8" />
+      <circle cx="99" cy="54" r="2.4" fill="#141122" />
+      <circle cx="96.6" cy="50.4" r="2" fill="#FFFFFF" />
+      <text x="132" y="30" fill="#FBBF24" fontSize="20" fontWeight="900">
         !
       </text>
     </g>
@@ -394,16 +346,16 @@ function SurprisedEyes() {
 function JoyfulEyes() {
   return (
     <g>
-      <path d="M57 69 Q65 60 73 69" fill="none" stroke="#4ADE80" strokeWidth="3" strokeLinecap="round" />
-      <path d="M87 69 Q95 60 103 69" fill="none" stroke="#4ADE80" strokeWidth="3" strokeLinecap="round" />
+      <path d="M56 56 Q63 48 70 56" fill="none" stroke={EYE_GREEN} strokeWidth="3" strokeLinecap="round" />
+      <path d="M92 56 Q99 48 106 56" fill="none" stroke={EYE_GREEN} strokeWidth="3" strokeLinecap="round" />
       <motion.path
-        d="M22 34 L24 28 L26 34 L32 36 L26 38 L24 44 L22 38 L16 36 Z"
+        d="M28 24 L30 18 L32 24 L38 26 L32 28 L30 34 L28 28 L22 26 Z"
         fill="#FBBF24"
         animate={{ scale: [0.7, 1.2, 0.7], opacity: [0.4, 1, 0.4] }}
         transition={{ duration: 1.5, repeat: Infinity }}
       />
       <motion.path
-        d="M136 26 L137.5 21 L139 26 L144 27.5 L139 29 L137.5 34 L136 29 L131 27.5 Z"
+        d="M138 22 L139.5 17 L141 22 L146 23.5 L141 25 L139.5 30 L138 25 L133 23.5 Z"
         fill="#A78BFA"
         animate={{ scale: [1.1, 0.7, 1.1], opacity: [1, 0.4, 1] }}
         transition={{ duration: 1.8, repeat: Infinity }}
