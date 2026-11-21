@@ -5,7 +5,10 @@ Run it with:   python app.py
 It listens on http://localhost:5000 and every route lives under /api.
 """
 
+from datetime import date, timedelta, timezone
+
 from flask import Flask, jsonify, request
+from sqlalchemy import inspect, text
 from flask_cors import CORS
 
 from models import BrainNote, Task, db, utc_now
@@ -23,14 +26,77 @@ CORS(app)
 
 db.init_app(app)
 
-# Create the tables if they don't exist yet. Safe to run every startup.
+
+
+def add_missing_columns():
+    """
+    db.create_all() creates missing *tables*, but it never changes a table that
+    already exists. So when we add a new column to a model, an older todo.db
+    won't have it yet. This adds any such columns (empty) so old data keeps working.
+    """
+    new_columns = {"task": {"repeat_days": "VARCHAR(20)"}}
+    inspector = inspect(db.engine)
+    for table, columns in new_columns.items():
+        existing = {column["name"] for column in inspector.get_columns(table)}
+        for name, sql_type in columns.items():
+            if name not in existing:
+                db.session.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}"))
+    db.session.commit()
+
+
+# Create the tables if they don't exist yet, then add any new columns. Safe to run every startup.
 with app.app_context():
     db.create_all()
+    add_missing_columns()
 
 
 def error(message, status=400):
     """Small helper so every error response has the same shape."""
     return jsonify({"error": message}), status
+
+
+# ---------- Recurring tasks ----------
+
+
+def parse_repeat_days(value):
+    """
+    Check the repeat_days sent by the browser: a list of weekday numbers 0-6
+    (0 = Monday). Returns the string to store, like "0,2,4", or None for
+    "doesn't repeat". Raises ValueError if the list is invalid.
+    """
+    if not value:  # None or [] = no repeat
+        return None
+    if not isinstance(value, list) or not all(isinstance(day, int) and 0 <= day <= 6 for day in value):
+        raise ValueError("repeat_days must be a list of numbers from 0 (Mon) to 6 (Sun)")
+    return ",".join(str(day) for day in sorted(set(value)))
+
+
+def local_date(dt):
+    """The calendar date (in this computer's timezone) of a UTC datetime from the database."""
+    return dt.replace(tzinfo=timezone.utc).astimezone().date()
+
+
+def bring_back_recurring_tasks():
+    """
+    A finished repeating task stays done until its next repeat day comes
+    around; then it becomes unfinished again. Example: "Exercise" on Mon/Wed/Fri,
+    finished on Monday -> still done on Tuesday -> back on the list on Wednesday.
+    """
+    today = date.today()
+    finished = Task.query.filter(Task.done.is_(True), Task.repeat_days.isnot(None)).all()
+    for task in finished:
+        days = task.repeat_list()
+        finished_on = local_date(task.completed_at) if task.completed_at else today - timedelta(days=7)
+        # Was there a repeat day after it was finished, up to and including today?
+        # (Checking at most 7 days covers every weekday once.)
+        day = finished_on + timedelta(days=1)
+        while day <= today and day <= finished_on + timedelta(days=7):
+            if day.weekday() in days:
+                task.done = False
+                task.completed_at = None
+                break
+            day += timedelta(days=1)
+    db.session.commit()
 
 
 # ---------- Tasks ----------
@@ -39,6 +105,7 @@ def error(message, status=400):
 @app.get("/api/tasks")
 def list_tasks():
     """List tasks. Optional ?panel=daily or ?panel=learning to filter."""
+    bring_back_recurring_tasks()  # repeating tasks that are due again become unfinished
     panel = request.args.get("panel")
     query = Task.query
     if panel:
@@ -66,7 +133,12 @@ def create_task():
     if panel == "daily":
         topic = None
 
-    task = Task(title=title, panel=panel, topic=topic)
+    try:
+        repeat_days = parse_repeat_days(data.get("repeat_days"))
+    except ValueError as exc:
+        return error(str(exc))
+
+    task = Task(title=title, panel=panel, topic=topic, repeat_days=repeat_days)
     db.session.add(task)
     db.session.commit()
     return jsonify(task.to_dict()), 201  # 201 = "Created"
@@ -74,7 +146,7 @@ def create_task():
 
 @app.patch("/api/tasks/<int:task_id>")
 def update_task(task_id):
-    """Update any of: title, topic, done. Only the fields you send are changed."""
+    """Update any of: title, topic, done, repeat_days. Only the fields you send are changed."""
     task = db.session.get(Task, task_id)
     if task is None:
         return error("task not found", 404)
@@ -89,6 +161,12 @@ def update_task(task_id):
 
     if "topic" in data and task.panel == "learning":
         task.topic = (data["topic"] or "").strip() or None
+
+    if "repeat_days" in data:
+        try:
+            task.repeat_days = parse_repeat_days(data["repeat_days"])
+        except ValueError as exc:
+            return error(str(exc))
 
     if "done" in data:
         task.done = bool(data["done"])

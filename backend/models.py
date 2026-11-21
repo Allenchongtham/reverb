@@ -30,6 +30,9 @@ class Task(db.Model):
     done = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     completed_at = db.Column(db.DateTime, nullable=True)  # set when done becomes True
+    # Days the task repeats on, as weekday numbers in a string: "0,2,4" = Mon, Wed, Fri
+    # (0 = Monday ... 6 = Sunday). Empty/None = a normal one-time task.
+    repeat_days = db.Column(db.String(20), nullable=True)
 
     def to_dict(self):
         """Turn the task into a plain dict so Flask can send it as JSON."""
@@ -41,7 +44,14 @@ class Task(db.Model):
             "done": self.done,
             "created_at": to_iso(self.created_at),
             "completed_at": to_iso(self.completed_at),
+            "repeat_days": self.repeat_list(),
         }
+
+    def repeat_list(self):
+        """repeat_days as a list of numbers: "0,2,4" -> [0, 2, 4]. [] if it doesn't repeat."""
+        if not self.repeat_days:
+            return []
+        return [int(day) for day in self.repeat_days.split(",")]
 
 
 class BrainNote(db.Model):

@@ -61,9 +61,28 @@ Both lists work the same way.
 - **Deleting a task.** Click the trash can button. Tasks slide out of the list as they're removed.
 - **Filtering the list.** The three pills above each list let you see **All** tasks, only the **Active** (unfinished) ones, or only the **Done** ones.
 
-On a computer, the pencil and trash buttons stay hidden until you hover over a task, which keeps the list tidy. On a phone they're always visible, because phones can't hover.
+On a computer, the repeat, pencil and trash buttons stay hidden until you hover over a task, which keeps the list tidy. On a phone they're always visible, because phones can't hover.
 
 Everything is saved the moment you do it, so refreshing the page or closing the browser won't lose anything. reverb also notes the time you finish each task. The cat uses this to tell what you got done *today*.
+
+### Repeating tasks
+
+Some tasks come back again and again, like exercising, watering the plants or reviewing flashcards. Instead of adding them every time, you can make them repeat. This works in both lists.
+
+**Setting a task to repeat:**
+1. Click the repeat button (two curved arrows) on the task. A small panel opens underneath it.
+2. Choose when the task should repeat:
+   - **Every day**, **Weekdays** (Monday to Friday) or **Weekends** (Saturday and Sunday), with one click, or
+   - any days you like, using the seven day buttons from **Mon** to **Sun**. For example, choose Mon, Wed and Fri to exercise three times a week, or a single day to repeat it once a week.
+3. Each click is saved straight away. Press **Done** to close the panel.
+
+To stop a task from repeating, open the same panel and choose **Never**.
+
+**How you can tell a task repeats.** A small badge with the repeat arrows appears next to the title, describing the schedule: for example "Every day", "Weekdays", "Every Sun", "Mon, Wed, Fri" or "5 days a week".
+
+**What happens when you finish one.** Tick it off as usual. It stays crossed off, and the badge changes to say when it will come back, such as "Back tomorrow" or "Back Mon". On that day it automatically reappears in your list, unticked and ready to do again. If you missed a few days, it simply comes back the next time you open reverb.
+
+A repeating task counts toward the cat's mood like any other task: it counts on the days you finish it, and as something still to do once it comes back.
 
 ---
 
@@ -212,7 +231,7 @@ reverb remembers which mode you chose. It applies it the instant the page opens,
 
 | What | Where it's kept | Still there after a refresh? |
 |---|---|---|
-| Your tasks: titles, lists, topics, whether they're done, and when | In reverb's database | Yes |
+| Your tasks: titles, lists, topics, repeat days, whether they're done, and when | In reverb's database | Yes |
 | Your Brain notes | In reverb's database | Yes |
 | Light or dark mode | In your browser | Yes, in the same browser |
 | Your focus session length | In your browser | Yes, in the same browser |
@@ -231,9 +250,9 @@ The frontend talks to a small Flask backend that runs at `http://localhost:5000`
 
 | Method | Address | What it does |
 |---|---|---|
-| `GET` | `/api/tasks` | Returns all tasks, newest first. Add `?panel=daily` or `?panel=learning` to get just one list. |
-| `POST` | `/api/tasks` | Creates a task. Send `{"title": "...", "panel": "daily"}` or `"learning"`. Learning tasks can also include a `"topic"`. Replies with status 201 (Created). |
-| `PATCH` | `/api/tasks/<id>` | Changes a task's `title`, `topic` or `done` status. Marking a task done records the time it was finished; marking it not done clears that time. |
+| `GET` | `/api/tasks` | Returns all tasks, newest first. Add `?panel=daily` or `?panel=learning` to get just one list. Before answering, it brings back any finished repeating tasks whose next repeat day has arrived. |
+| `POST` | `/api/tasks` | Creates a task. Send `{"title": "...", "panel": "daily"}` or `"learning"`. Learning tasks can also include a `"topic"`, and any task can include `"repeat_days"`. Replies with status 201 (Created). |
+| `PATCH` | `/api/tasks/<id>` | Changes a task's `title`, `topic`, `repeat_days` or `done` status. Marking a task done records the time it was finished; marking it not done clears that time. |
 | `DELETE` | `/api/tasks/<id>` | Deletes a task. Any Brain notes written about it are kept. Replies with status 204 (No Content). |
 
 Here is what a task looks like:
@@ -246,9 +265,12 @@ Here is what a task looks like:
   "topic": "Git",
   "done": false,
   "created_at": "2026-11-21T10:30:00Z",
-  "completed_at": null
+  "completed_at": null,
+  "repeat_days": [0, 2, 4]
 }
 ```
+
+`repeat_days` lists the days a task repeats on, numbered from 0 for Monday to 6 for Sunday. The example above repeats on Monday, Wednesday and Friday. An empty list `[]` means the task doesn't repeat.
 
 ### Brain notes
 
@@ -290,9 +312,10 @@ reverb/
 │       ├── api.js            # every call to the backend, in one place
 │       ├── useFocusTimer.js  # the focus timer's logic
 │       ├── storage.js        # saves small settings in the browser
+│       ├── repeat.js         # labels for repeating tasks ("Mon, Wed, Fri", "Back tomorrow")
 │       ├── topics.js         # picks the color for each topic badge
 │       ├── index.css         # the dark and light color themes, plus animations
-│       ├── components/       # the building blocks: sidebar, lists, task rows,
+│       ├── components/       # the building blocks: sidebar, lists, task rows, repeat picker,
 │       │                     # Spin Wheel, focus timer, "What did you learn?" window,
 │       │                     # the cat, the sky, and the summary cards
 │       └── pages/            # the Brain, Settings and About pages

@@ -53,6 +53,7 @@ export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel
                 highlighted={task.id === highlightId}
                 onToggle={(id, done) => onChange(id, { done })}
                 onRename={(id, title) => onChange(id, { title })}
+                onRepeat={(id, repeat_days) => onChange(id, { repeat_days })}
                 onDelete={onDelete}
                 onFocus={onFocus}
               />

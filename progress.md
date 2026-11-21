@@ -79,3 +79,16 @@ Completed items are ~~crossed out~~. For a full description of every feature, se
 - ~~"Your Brain" card: note + topic count, View Notes button~~
 - ~~Settings page: display name (saved in the browser)~~
 - ~~About page~~
+
+### New features (round 2, one at a time)
+1. ~~Recurring tasks~~ (branch `feature-recurring-tasks`)
+   - ~~Repeat a task daily, weekly, or on selected days (e.g. Mon / Wed / Fri)~~
+   - ~~A finished repeating task comes back unchecked on its next due day~~
+   - ~~Repeat badge on the task ("Back Mon" once finished), picker to set or clear it~~
+   - ~~Backend: `repeat_days` column (added to existing databases automatically)~~
+2. Subtasks / checklists
+   - Break a bigger task into smaller steps with their own checkboxes
+   - Add, tick off and delete steps; show "2/5" progress on the task
+3. Mini calendar / upcoming
+   - Small calendar of upcoming tasks and their due dates
+   - Click a date to see what needs to be done that day
