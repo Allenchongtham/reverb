@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Edit3, Play, Repeat, Trash2 } from 'lucide-react'
+import { Check, Edit3, ListChecks, Play, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { nextRepeatLabel, repeatLabel } from '../repeat'
 import { topicBadge } from '../topics'
 import RepeatPicker from './RepeatPicker'
+import SubtaskList from './SubtaskList'
 
 // The Daily panel uses warm "dp-" colors with amber accents and the Learning
 // panel uses cool "lp-" colors with violet accents, so a task row has two
@@ -22,6 +23,7 @@ const STYLES = {
     repeatBadge: 'bg-dp-chip text-dp-chip-ink',
     dayOn: 'bg-amber text-on-amber',
     dayOff: 'bg-dp-chip text-dp-chip-ink hover:text-dp-ink',
+    stepInput: 'bg-dp-input border-dp-input-border text-dp-ink placeholder-dp-faint focus:border-amber',
   },
   learning: {
     row: 'bg-lp-row hover:bg-lp-row-hover border-lp-row-border',
@@ -36,6 +38,7 @@ const STYLES = {
     repeatBadge: 'bg-lp-chip text-lp-chip-ink',
     dayOn: 'bg-violet text-white',
     dayOff: 'bg-lp-chip text-lp-chip-ink hover:text-lp-ink',
+    stepInput: 'bg-lp-input border-lp-input-border text-lp-ink placeholder-lp-faint focus:border-violet',
   },
 }
 
@@ -43,13 +46,17 @@ const STYLES = {
 // badge, and edit/delete buttons. Values passed in like `task` are "props".
 // `onFocus` (optional, Learning panel only): shows a ▶ button that starts the focus timer.
 // `onRepeat(id, days)`: sets which weekdays the task repeats on ([] = never).
-export default function TaskItem({ task, variant, highlighted, onToggle, onRename, onDelete, onFocus, onRepeat }) {
+// `onSubtask`: { add, update, remove } for the task's checklist steps.
+export default function TaskItem({ task, variant, highlighted, onToggle, onRename, onDelete, onFocus, onRepeat, onSubtask }) {
   // "State" is data a component remembers between renders.
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(task.title)
   const [showRepeat, setShowRepeat] = useState(false) // repeat picker open?
+  const [showSteps, setShowSteps] = useState(false) // checklist open?
   const s = STYLES[variant]
   const repeats = task.repeat_days.length > 0
+  const stepsDone = task.subtasks.filter((step) => step.done).length
+  const stepsTotal = task.subtasks.length
 
   function startEditing() {
     setDraft(task.title)
@@ -79,8 +86,10 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
       exit={{ opacity: 0, scale: 0.96 }}
       className={`group rounded-2xl border px-3.5 py-2.5 transition-colors ${highlighted ? s.rowHighlighted : s.row}`}
     >
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+      {/* flex-wrap: if the buttons don't fit next to the title (narrow phones),
+          they move to their own line underneath instead of squashing the title */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
+        <div className="flex min-w-[60%] flex-1 items-center gap-3">
           {/* Round checkbox */}
           <button
             onClick={() => onToggle(task.id, !task.done)}
@@ -102,29 +111,48 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
               className={`min-w-0 flex-1 rounded-lg border px-2 py-0.5 text-sm font-bold outline-none ${s.editInput}`}
             />
           ) : (
-            <div className="flex min-w-0 items-center gap-2">
-              {/* Double-click the title to edit it */}
-              <span className="min-w-0 truncate text-sm font-bold" onDoubleClick={startEditing}>
+            // Title on top, small badges (topic, steps, repeat) on a line underneath,
+            // so the title gets the whole width even when a task has several badges
+            <div className="min-w-0 flex-1">
+              {/* Double-click the title to edit it. Long titles wrap onto more lines. */}
+              <span className="block text-sm font-bold break-words" onDoubleClick={startEditing}>
                 <span className={`task-title ${task.done ? `is-done ${s.titleDone}` : s.title}`}>
                   {task.title}
                 </span>
               </span>
-              {task.topic && (
-                <span
-                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${topicBadge(task.topic)}`}
-                >
-                  {task.topic}
-                </span>
-              )}
-              {/* Repeat badge. A finished repeating task says when it comes back. */}
-              {repeats && (
-                <span
-                  title={`Repeats: ${repeatLabel(task.repeat_days)}`}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${s.repeatBadge}`}
-                >
-                  <Repeat className="size-2.5" />
-                  {task.done ? `Back ${nextRepeatLabel(task.repeat_days)}` : repeatLabel(task.repeat_days)}
-                </span>
+              {(task.topic || stepsTotal > 0 || repeats) && (
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {task.topic && (
+                    <span
+                      className={`max-w-full truncate rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${topicBadge(task.topic)}`}
+                    >
+                      {task.topic}
+                    </span>
+                  )}
+                  {/* Checklist progress, e.g. "2/4". Click it to open the steps. */}
+                  {stepsTotal > 0 && (
+                    <button
+                      onClick={() => setShowSteps((open) => !open)}
+                      title={`${stepsDone} of ${stepsTotal} steps done`}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                        stepsDone === stepsTotal ? s.dayOn : s.repeatBadge
+                      }`}
+                    >
+                      <ListChecks className="size-2.5" />
+                      {stepsDone}/{stepsTotal}
+                    </button>
+                  )}
+                  {/* Repeat badge. A finished repeating task says when it comes back. */}
+                  {repeats && (
+                    <span
+                      title={`Repeats: ${repeatLabel(task.repeat_days)}`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${s.repeatBadge}`}
+                    >
+                      <Repeat className="size-2.5" />
+                      {task.done ? `Back ${nextRepeatLabel(task.repeat_days)}` : repeatLabel(task.repeat_days)}
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -132,7 +160,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
 
         {/* Buttons: always visible on phones, appear on hover on bigger screens */}
         {!isEditing && (
-          <div className="flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1">
             {onFocus && !task.done && (
               <button
                 onClick={() => onFocus(task)}
@@ -143,6 +171,17 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
                 <Play className="ml-0.5 size-3 fill-current" />
               </button>
             )}
+            <button
+              onClick={() => setShowSteps((open) => !open)}
+              title="Steps"
+              aria-label={`Steps for "${task.title}"`}
+              aria-expanded={showSteps}
+              className={`cursor-pointer rounded-lg p-1 transition-opacity ${s.editButton} ${
+                showSteps ? 'opacity-100' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100'
+              }`}
+            >
+              <ListChecks className="size-3.5" />
+            </button>
             <button
               onClick={() => setShowRepeat((open) => !open)}
               title="Repeat"
@@ -171,6 +210,10 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
           </div>
         )}
       </div>
+
+      <AnimatePresence>
+        {showSteps && <SubtaskList task={task} styles={s} onSubtask={onSubtask} />}
+      </AnimatePresence>
 
       <AnimatePresence>
         {showRepeat && (

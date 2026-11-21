@@ -7,7 +7,7 @@ const FILTERS = ['all', 'active', 'done']
 // `filter` and `setFilter` come from the panel, so each panel keeps its own filter.
 // `highlightId` (optional): the id of a task to highlight, e.g. the Spin Wheel's pick.
 // `onFocus` (optional): passed to each row to show a ▶ focus button.
-export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel, highlightId, onChange, onDelete, onFocus }) {
+export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel, highlightId, onChange, onDelete, onFocus, onSubtask }) {
   // Work out which tasks to show based on the selected filter
   const visibleTasks = tasks.filter((t) => {
     if (filter === 'active') return !t.done
@@ -56,6 +56,7 @@ export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel
                 onRepeat={(id, repeat_days) => onChange(id, { repeat_days })}
                 onDelete={onDelete}
                 onFocus={onFocus}
+                onSubtask={onSubtask}
               />
             ))}
           </AnimatePresence>

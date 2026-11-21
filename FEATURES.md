@@ -61,9 +61,30 @@ Both lists work the same way.
 - **Deleting a task.** Click the trash can button. Tasks slide out of the list as they're removed.
 - **Filtering the list.** The three pills above each list let you see **All** tasks, only the **Active** (unfinished) ones, or only the **Done** ones.
 
-On a computer, the repeat, pencil and trash buttons stay hidden until you hover over a task, which keeps the list tidy. On a phone they're always visible, because phones can't hover.
+On a computer, the checklist, repeat, pencil and trash buttons stay hidden until you hover over a task, which keeps the list tidy. On a phone they're always visible, because phones can't hover.
 
 Everything is saved the moment you do it, so refreshing the page or closing the browser won't lose anything. reverb also notes the time you finish each task. The cat uses this to tell what you got done *today*.
+
+Each task shows its title first. Any small badges, such as its topic, checklist progress or repeat schedule, sit on a line just underneath, and long titles wrap onto a second line rather than being cut off. On narrow phone screens, a task's buttons move to their own line below the title so nothing gets squashed.
+
+### Breaking a task into steps
+
+Big tasks are easier to start when you split them into small steps. Every task, in either list, can have its own checklist. For example, "Complete college assignment" could have the steps:
+
+- Research topic
+- Write introduction
+- Complete implementation
+- Submit assignment
+
+**Adding steps.** Click the checklist button on the task (a list with tick marks). A checklist opens underneath it with an **"Add a step..."** box. Type a step and press Enter; the box clears straight away so you can type the next one.
+
+**Ticking off steps.** Each step has a small square checkbox, so steps are easy to tell apart from the round checkbox of the task itself. Ticking a step crosses it out with the same animation as a finished task. Click it again to untick it.
+
+**Removing a step.** Click the small ✕ at the end of a step. On a computer it appears when you hover over the step.
+
+**Seeing your progress.** Once a task has steps, a small badge under its title shows how many are done, such as **2/4**. When every step is ticked, the badge lights up in the list's accent color. Clicking the badge opens or closes the checklist.
+
+Finishing every step doesn't tick off the task for you: you stay in charge of saying when the whole task is done. Deleting a task deletes its steps as well. If the task repeats, its steps are unticked again when it comes back, so the checklist starts fresh each time.
 
 ### Repeating tasks
 
@@ -231,7 +252,7 @@ reverb remembers which mode you chose. It applies it the instant the page opens,
 
 | What | Where it's kept | Still there after a refresh? |
 |---|---|---|
-| Your tasks: titles, lists, topics, repeat days, whether they're done, and when | In reverb's database | Yes |
+| Your tasks: titles, lists, topics, steps, repeat days, whether they're done, and when | In reverb's database | Yes |
 | Your Brain notes | In reverb's database | Yes |
 | Light or dark mode | In your browser | Yes, in the same browser |
 | Your focus session length | In your browser | Yes, in the same browser |
@@ -266,11 +287,25 @@ Here is what a task looks like:
   "done": false,
   "created_at": "2026-11-21T10:30:00Z",
   "completed_at": null,
-  "repeat_days": [0, 2, 4]
+  "repeat_days": [0, 2, 4],
+  "subtasks": [
+    { "id": 1, "title": "Research topic", "done": true },
+    { "id": 2, "title": "Write introduction", "done": false }
+  ]
 }
 ```
 
-`repeat_days` lists the days a task repeats on, numbered from 0 for Monday to 6 for Sunday. The example above repeats on Monday, Wednesday and Friday. An empty list `[]` means the task doesn't repeat.
+`repeat_days` lists the days a task repeats on, numbered from 0 for Monday to 6 for Sunday. The example above repeats on Monday, Wednesday and Friday. An empty list `[]` means the task doesn't repeat. `subtasks` lists the task's checklist steps in the order they were added.
+
+### Subtasks (checklist steps)
+
+Each of these replies with the whole updated parent task, including all of its steps, so the app can simply replace the task in its list.
+
+| Method | Address | What it does |
+|---|---|---|
+| `POST` | `/api/tasks/<id>/subtasks` | Adds a step to a task. Send `{"title": "Write introduction"}` (up to 200 characters). Replies with status 201 (Created). |
+| `PATCH` | `/api/subtasks/<id>` | Renames a step with `"title"` and/or ticks it off with `"done": true` (or unticks it with `false`). |
+| `DELETE` | `/api/subtasks/<id>` | Removes a step. |
 
 ### Brain notes
 
@@ -302,7 +337,7 @@ Here is what a task looks like:
 reverb/
 ├── backend/
 │   ├── app.py            # the API: every address the frontend can call
-│   ├── models.py         # the database tables: Task and BrainNote
+│   ├── models.py         # the database tables: Task, Subtask and BrainNote
 │   └── requirements.txt  # the Python packages to install
 ├── frontend/
 │   ├── index.html
@@ -315,7 +350,7 @@ reverb/
 │       ├── repeat.js         # labels for repeating tasks ("Mon, Wed, Fri", "Back tomorrow")
 │       ├── topics.js         # picks the color for each topic badge
 │       ├── index.css         # the dark and light color themes, plus animations
-│       ├── components/       # the building blocks: sidebar, lists, task rows, repeat picker,
+│       ├── components/       # the building blocks: sidebar, lists, task rows, checklists, repeat picker,
 │       │                     # Spin Wheel, focus timer, "What did you learn?" window,
 │       │                     # the cat, the sky, and the summary cards
 │       └── pages/            # the Brain, Settings and About pages

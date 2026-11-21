@@ -1,5 +1,16 @@
 import { useEffect, useState } from 'react'
-import { addBrainNote, createTask, deleteBrainNote, deleteTask, getBrain, getTasks, updateTask } from './api'
+import {
+  addBrainNote,
+  addSubtask,
+  createTask,
+  deleteBrainNote,
+  deleteSubtask,
+  deleteTask,
+  getBrain,
+  getTasks,
+  updateSubtask,
+  updateTask,
+} from './api'
 import BrainCard from './components/BrainCard'
 import DailyPanel from './components/DailyPanel'
 import LearningPanel from './components/LearningPanel'
@@ -97,6 +108,22 @@ export default function App() {
     }
   }
 
+  // Subtasks: the API sends back the whole updated task, so we swap it into the list.
+  // `action` is a function that calls the API, e.g. () => addSubtask(5, 'Research')
+  async function handleSubtask(action) {
+    try {
+      const updated = await action()
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+  const subtaskHandlers = {
+    add: (taskId, title) => handleSubtask(() => addSubtask(taskId, title)),
+    update: (id, changes) => handleSubtask(() => updateSubtask(id, changes)),
+    remove: (id) => handleSubtask(() => deleteSubtask(id)),
+  }
+
   async function handleDelete(id) {
     try {
       await deleteTask(id)
@@ -152,8 +179,8 @@ export default function App() {
   const learningTasks = tasks.filter((t) => t.panel === 'learning')
   const countDone = (list) => list.filter((t) => t.done).length
 
-  // Both panels get the same three handlers
-  const handlers = { onAdd: handleAdd, onChange: handleChange, onDelete: handleDelete }
+  // Both panels get the same handlers
+  const handlers = { onAdd: handleAdd, onChange: handleChange, onDelete: handleDelete, onSubtask: subtaskHandlers }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">

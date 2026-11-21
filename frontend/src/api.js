@@ -45,3 +45,16 @@ export function addBrainNote(taskId, note) {
 export function deleteBrainNote(id) {
   return request(`/api/brain/${id}`, { method: 'DELETE' })
 }
+
+// Subtasks (checklist steps). Each call returns the whole updated parent task.
+export function addSubtask(taskId, title) {
+  return request(`/api/tasks/${taskId}/subtasks`, { method: 'POST', body: JSON.stringify({ title }) })
+}
+
+export function updateSubtask(id, changes) {
+  return request(`/api/subtasks/${id}`, { method: 'PATCH', body: JSON.stringify(changes) })
+}
+
+export function deleteSubtask(id) {
+  return request(`/api/subtasks/${id}`, { method: 'DELETE' })
+}

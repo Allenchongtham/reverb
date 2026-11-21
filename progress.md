@@ -86,9 +86,12 @@ Completed items are ~~crossed out~~. For a full description of every feature, se
    - ~~A finished repeating task comes back unchecked on its next due day~~
    - ~~Repeat badge on the task ("Back Mon" once finished), picker to set or clear it~~
    - ~~Backend: `repeat_days` column (added to existing databases automatically)~~
-2. Subtasks / checklists
-   - Break a bigger task into smaller steps with their own checkboxes
-   - Add, tick off and delete steps; show "2/5" progress on the task
+2. ~~Subtasks / checklists~~ (branch `feature-subtasks`)
+   - ~~Break a bigger task into smaller steps with their own checkboxes~~
+   - ~~Add, tick off and delete steps; show "2/5" progress on the task~~
+   - ~~Backend: `Subtask` table + `/api/tasks/<id>/subtasks`, `/api/subtasks/<id>`~~
+   - ~~A repeating task's steps are unticked again when it comes back~~
+   - ~~Task rows: badges under the title, buttons wrap to their own line on narrow phones~~
 3. Mini calendar / upcoming
    - Small calendar of upcoming tasks and their due dates
    - Click a date to see what needs to be done that day

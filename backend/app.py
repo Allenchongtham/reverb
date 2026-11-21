@@ -11,7 +11,7 @@ from flask import Flask, jsonify, request
 from sqlalchemy import inspect, text
 from flask_cors import CORS
 
-from models import BrainNote, Task, db, utc_now
+from models import BrainNote, Subtask, Task, db, utc_now
 
 VALID_PANELS = ("daily", "learning")
 
@@ -94,6 +94,8 @@ def bring_back_recurring_tasks():
             if day.weekday() in days:
                 task.done = False
                 task.completed_at = None
+                for subtask in task.subtasks:  # its checklist starts fresh too
+                    subtask.done = False
                 break
             day += timedelta(days=1)
     db.session.commit()
@@ -185,9 +187,64 @@ def delete_task(task_id):
         return error("task not found", 404)
     # Keep this task's Brain notes, just unlink them from the deleted task
     BrainNote.query.filter_by(task_id=task_id).update({"task_id": None})
-    db.session.delete(task)
+    db.session.delete(task)  # its subtasks are deleted with it (see "cascade" in models.py)
     db.session.commit()
     return "", 204  # 204 = "No Content" (success, nothing to send back)
+
+
+# ---------- Subtasks (checklist steps inside a task) ----------
+# Each route sends back the whole parent task (with all its subtasks), so the
+# frontend can simply swap the updated task into its list.
+
+
+@app.post("/api/tasks/<int:task_id>/subtasks")
+def create_subtask(task_id):
+    """Add a step to a task, from JSON like {"title": "Write introduction"}."""
+    task = db.session.get(Task, task_id)
+    if task is None:
+        return error("task not found", 404)
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        return error("title is required")
+    if len(title) > 200:
+        return error("title must be 200 characters or less")
+
+    db.session.add(Subtask(task_id=task.id, title=title))
+    db.session.commit()
+    return jsonify(task.to_dict()), 201
+
+
+@app.patch("/api/subtasks/<int:subtask_id>")
+def update_subtask(subtask_id):
+    """Rename a step and/or tick it off: {"title": "..."} and/or {"done": true}."""
+    subtask = db.session.get(Subtask, subtask_id)
+    if subtask is None:
+        return error("subtask not found", 404)
+    data = request.get_json(silent=True) or {}
+
+    if "title" in data:
+        title = (data["title"] or "").strip()
+        if not title:
+            return error("title cannot be empty")
+        subtask.title = title[:200]
+    if "done" in data:
+        subtask.done = bool(data["done"])
+
+    db.session.commit()
+    return jsonify(subtask.task.to_dict())
+
+
+@app.delete("/api/subtasks/<int:subtask_id>")
+def delete_subtask(subtask_id):
+    """Remove a step. Returns the parent task (not 204), so the list can update."""
+    subtask = db.session.get(Subtask, subtask_id)
+    if subtask is None:
+        return error("subtask not found", 404)
+    task = subtask.task
+    db.session.delete(subtask)
+    db.session.commit()
+    return jsonify(task.to_dict())
 
 
 # ---------- Brain notes ----------
