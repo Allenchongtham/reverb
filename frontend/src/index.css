@@ -1,0 +1,41 @@
+/* Loads all of Tailwind's utility classes (bg-white, rounded-2xl, p-4, ...) */
+@import "tailwindcss";
+
+/*
+  Theme tokens: our own named colors and font. Tailwind turns each
+  "--color-xxx" into classes like bg-xxx, text-xxx, border-xxx.
+  These are placeholder colors; we'll retune them to match the mascot in step 4.
+*/
+@theme {
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #f7f5f2; /* app background */
+  --color-card: #ffffff; /* panel background */
+  --color-ink: #2d2a32; /* main text */
+  --color-muted: #8a8590; /* secondary text */
+  --color-accent: #f2994a; /* buttons, highlights */
+  --color-accent-dark: #d97b2b; /* button hover */
+}
+
+body {
+  @apply bg-page text-ink font-sans antialiased;
+}
+
+/*
+  Strike-through animation for finished tasks.
+  The line is a background image that starts 0% wide and grows to 100%,
+  so it looks like it's being drawn across the text.
+*/
+.task-title {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0% 2px;
+  transition:
+    background-size 0.35s ease,
+    color 0.35s ease;
+}
+.task-title.is-done {
+  background-size: 100% 2px;
+  color: var(--color-muted);
+}

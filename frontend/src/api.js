@@ -1,0 +1,33 @@
+// All the calls to the Flask API live in this one file,
+// so components don't need to know URLs or fetch details.
+
+// Shared helper: sends a request and returns the JSON (or throws on error).
+async function request(url, options = {}) {
+  const response = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  })
+  if (!response.ok) {
+    // Our Flask API sends errors as {"error": "..."}
+    const data = await response.json().catch(() => ({}))
+    throw new Error(data.error || `Request failed (${response.status})`)
+  }
+  // 204 "No Content" (after a delete) has no body to read
+  return response.status === 204 ? null : response.json()
+}
+
+export function getTasks(panel) {
+  return request(`/api/tasks?panel=${panel}`)
+}
+
+export function createTask(task) {
+  return request('/api/tasks', { method: 'POST', body: JSON.stringify(task) })
+}
+
+export function updateTask(id, changes) {
+  return request(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify(changes) })
+}
+
+export function deleteTask(id) {
+  return request(`/api/tasks/${id}`, { method: 'DELETE' })
+}
