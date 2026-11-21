@@ -13,9 +13,31 @@ function pointOnCircle(fraction) {
   return [Math.cos(angle), Math.sin(angle)]
 }
 
-// Shorten long titles so they fit on a slice
-function shorten(title) {
-  return title.length > 11 ? title.slice(0, 10) + '…' : title
+// Label size depends on how many slices there are: few slices = big text,
+// many slices = small text. (Sizes are in wheel units: the radius is 1.)
+//   1-2 tasks: 0.14   3: 0.13   4: 0.12   5: 0.11   6: 0.10 ... 9+: 0.07
+function labelSize(sliceCount) {
+  const size = 0.16 - 0.01 * Math.max(sliceCount, 2)
+  // Also never taller than the slice is wide (matters with lots of slices)
+  const sliceWidth = 0.56 * Math.sin(Math.PI / Math.max(sliceCount, 2))
+  return Math.max(MIN_FONT, Math.min(size, sliceWidth))
+}
+
+// The room for a label, between the Spin button and the edge (wheel units),
+// and roughly how wide one letter is compared to the font size.
+const LABEL_ROOM = 0.64
+const LETTER_WIDTH = 0.58
+const MIN_FONT = 0.07
+
+// Fit one title on its slice:
+// 1. use the wheel's size, but shrink this label if the title is too long for it
+// 2. if it still doesn't fit at the smallest size, cut it short with "…"
+function fitLabel(title, fontSize) {
+  const fittingSize = LABEL_ROOM / (title.length * LETTER_WIDTH)
+  const size = Math.max(MIN_FONT, Math.min(fontSize, fittingSize))
+  const maxChars = Math.floor(LABEL_ROOM / (size * LETTER_WIDTH))
+  const text = title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title
+  return { text, size }
 }
 
 // The wheel of active daily tasks. Spinning picks one at random and
@@ -29,6 +51,7 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
   useEffect(() => () => clearTimeout(stopTimer.current), [])
 
   const sliceAngle = 360 / Math.max(tasks.length, 1) // degrees per slice
+  const fontSize = labelSize(tasks.length)
 
   function handleSpin() {
     if (isSpinning || tasks.length === 0) return
@@ -96,7 +119,7 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
                   {tasks.length === 1 ? (
                     <>
                       <circle cx="0" cy="0" r="1" fill={SLICE_COLORS[0]} />
-                      <SliceLabel title={tasks[0].title} angle={270} />
+                      <SliceLabel title={tasks[0].title} angle={270} fontSize={fontSize} />
                     </>
                   ) : (
                     tasks.map((task, i) => {
@@ -108,7 +131,7 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
                       return (
                         <g key={task.id}>
                           <path d={path} fill={SLICE_COLORS[i % SLICE_COLORS.length]} stroke="#FFF7ED" strokeWidth="0.02" />
-                          <SliceLabel title={task.title} angle={(i + 0.5) * sliceAngle} />
+                          <SliceLabel title={task.title} angle={(i + 0.5) * sliceAngle} fontSize={fontSize} />
                         </g>
                       )
                     })
@@ -151,20 +174,22 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
   )
 }
 
-// A task title written along the middle of its slice
-function SliceLabel({ title, angle }) {
+// A task title written along the middle of its slice.
+// x=0.62 is halfway between the Spin button (0.3) and the edge (0.95).
+function SliceLabel({ title, angle, fontSize }) {
+  const { text, size } = fitLabel(title, fontSize)
   return (
     <text
-      x="0.56"
+      x="0.62"
       y="0"
       fill="#5C3409"
-      fontSize="0.085"
+      fontSize={size}
       fontWeight="800"
       textAnchor="middle"
       dominantBaseline="middle"
       transform={`rotate(${angle})`}
     >
-      {shorten(title)}
+      {text}
     </text>
   )
 }
