@@ -31,7 +31,7 @@ export default function LearningPanel({ tasks, timer, onAdd, onChange, onDelete 
         </div>
       </div>
 
-      <FocusTimer timer={timer} />
+      <FocusTimer timer={timer} activeTasks={tasks.filter((t) => !t.done)} />
 
       <TaskList
         highlightId={timer.task?.id}

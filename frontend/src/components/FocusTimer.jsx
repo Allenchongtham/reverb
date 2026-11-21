@@ -14,9 +14,18 @@ function formatTime(seconds) {
 
 // The 25:00 ring timer + the "Teach the Mascot" picture, shown at the top of
 // the Learning panel. `timer` comes from useFocusTimer (in App).
-export default function FocusTimer({ timer }) {
+// `activeTasks`: unfinished learning tasks, so the big play button can start
+// on the first one when you haven't picked a task with a row's ▶ yet.
+export default function FocusTimer({ timer, activeTasks }) {
   const { task, secondsLeft, running } = timer
   const progress = (FOCUS_SECONDS - secondsLeft) / FOCUS_SECONDS // 0 → 1
+  const canPlay = Boolean(task) || activeTasks.length > 0
+
+  function handlePlayPause() {
+    if (running) timer.pause()
+    else if (task) timer.resume()
+    else if (activeTasks.length > 0) timer.start(activeTasks[0])
+  }
 
   return (
     <div className="mb-4 grid grid-cols-1 items-center gap-4 border-b border-[#2F2757] pb-4 sm:grid-cols-2">
@@ -49,9 +58,9 @@ export default function FocusTimer({ timer }) {
             </span>
             <div className="flex items-center gap-1.5">
               <button
-                onClick={running ? timer.pause : timer.resume}
-                disabled={!task}
-                title={running ? 'Pause' : 'Resume'}
+                onClick={handlePlayPause}
+                disabled={!canPlay}
+                title={running ? 'Pause' : task ? 'Resume' : 'Start focus'}
                 className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-white text-[#1E1936] shadow transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {running ? <Pause className="size-3.5 fill-current" /> : <Play className="ml-0.5 size-3.5 fill-current" />}
@@ -68,7 +77,11 @@ export default function FocusTimer({ timer }) {
           </div>
         </div>
         <p className="mt-1 max-w-56 truncate text-center text-[11px] font-bold text-[#A78BFA]">
-          {task ? `Focusing: ${task.title}` : 'Press ▶ on a task to focus'}
+          {task
+            ? `Focusing: ${task.title}`
+            : activeTasks.length > 0
+              ? 'Press ▶ to start, or ▶ on a task'
+              : 'Add a learning task to focus'}
         </p>
       </div>
 
