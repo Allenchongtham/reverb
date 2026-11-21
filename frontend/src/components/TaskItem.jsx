@@ -8,6 +8,7 @@ import { topicBadge } from '../topics'
 const STYLES = {
   light: {
     row: 'bg-white/80 hover:bg-white border-[#E5DDF5]',
+    rowHighlighted: 'bg-[#FEF3C7] border-[#F59E0B] ring-2 ring-[#F59E0B]/30', // amber, for the wheel's pick
     checkDone: 'bg-[#1E1936] border-[#1E1936] text-white',
     checkTodo: 'border-[#B8AED4] hover:border-[#1E1936]',
     title: 'text-[#231D38]',
@@ -18,6 +19,7 @@ const STYLES = {
   },
   dark: {
     row: 'bg-[#19142E]/85 hover:bg-[#221C3D] border-[#2F2757]',
+    rowHighlighted: 'bg-[#2D2457] border-[#8B5CF6]',
     checkDone: 'bg-[#7C5CFF] border-[#7C5CFF] text-white',
     checkTodo: 'border-[#5C518F] hover:border-[#A78BFA]',
     title: 'text-[#F5F3FF]',
@@ -30,7 +32,7 @@ const STYLES = {
 
 // One row in a task list: round checkbox, title (editable), optional topic
 // badge, and edit/delete buttons. Values passed in like `task` are "props".
-export default function TaskItem({ task, variant, onToggle, onRename, onDelete }) {
+export default function TaskItem({ task, variant, highlighted, onToggle, onRename, onDelete }) {
   // "State" is data a component remembers between renders.
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(task.title)
@@ -62,7 +64,7 @@ export default function TaskItem({ task, variant, onToggle, onRename, onDelete }
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
-      className={`group flex items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 transition-colors ${s.row}`}
+      className={`group flex items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 transition-colors ${highlighted ? s.rowHighlighted : s.row}`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {/* Round checkbox */}

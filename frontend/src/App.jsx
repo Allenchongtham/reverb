@@ -36,6 +36,7 @@ export default function App() {
   const [page, setPage] = useState('home') // 'home' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
   const [userName, setUserName] = useState(loadName)
+  const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
 
   // Load every task once when the app starts
   useEffect(() => {
@@ -88,6 +89,11 @@ export default function App() {
     saveName(finalName)
   }
 
+  // Look up the picked task from the current list. Once it's done or deleted
+  // this becomes undefined, so the highlight and announcement go away by themselves.
+  const pickedTask = tasks.find((t) => t.id === pickedId && !t.done)
+  const announcement = pickedTask ? `Do this one! 👉 ${pickedTask.title}` : null
+
   const dailyTasks = tasks.filter((t) => t.panel === 'daily')
   const learningTasks = tasks.filter((t) => t.panel === 'learning')
   const countDone = (list) => list.filter((t) => t.done).length
@@ -136,12 +142,17 @@ export default function App() {
               </div>
 
               {/* The cat sits on top of the panels and reacts to today's progress */}
-              <Mascot tasks={tasks} ready={ready} />
+              <Mascot tasks={tasks} ready={ready} announcement={announcement} />
 
               {/* Two panels: side by side on large screens, one at a time on phones */}
               <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                 <div className={`${mobileTab === 'daily' ? 'block' : 'hidden'} lg:block`}>
-                  <DailyPanel tasks={dailyTasks} {...handlers} />
+                  <DailyPanel
+                    tasks={dailyTasks}
+                    pickedTask={pickedTask}
+                    onPick={(task) => setPickedId(task.id)}
+                    {...handlers}
+                  />
                 </div>
                 <div className={`${mobileTab === 'learning' ? 'block' : 'hidden'} lg:block`}>
                   <LearningPanel tasks={learningTasks} {...handlers} />

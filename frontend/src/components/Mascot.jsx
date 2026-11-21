@@ -59,7 +59,9 @@ const CAT_MOTION = {
 
 // `tasks`: all tasks from both panels.
 // `ready`: true once tasks have loaded (so we don't fire confetti on page load).
-export default function Mascot({ tasks, ready }) {
+// `announcement` (optional): something the cat should say instead of the
+// usual mood line, e.g. the Spin Wheel's pick.
+export default function Mascot({ tasks, ready, announcement }) {
   const progress = getTodayProgress(tasks)
   const mood = getMood(progress)
   const isLarge = mood === 'empty'
@@ -81,7 +83,8 @@ export default function Mascot({ tasks, ready }) {
   // (A function returned from useEffect is its "cleanup".)
   useEffect(() => () => clearTimeout(pokeTimer.current), [])
 
-  const speech = poked ? getPokeSpeech(mood) : getSpeech(mood, progress)
+  // What to say, in order of priority: tap reaction > announcement > mood line
+  const speech = poked ? getPokeSpeech(mood) : announcement || getSpeech(mood, progress)
 
   // Confetti only when the mood *changes* to celebrating.
   // useRef remembers a value between renders without causing a re-render.

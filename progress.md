@@ -8,7 +8,7 @@ Completed items are ~~crossed out~~.
 2. ~~React setup with one working panel~~ (branch `step-2-react-daily`)
 3. ~~Second panel (Learning) + topic tags~~ + your UI design applied (branch `step-3-learning-panel`)
 4. ~~Mascot + moods~~ (branch `step-4-mascot`)
-5. Spin the wheel
+5. ~~Spin the wheel~~ (branch `step-5-spin-wheel`)
 6. Focus timer + Brain page
 7. Dark mode + polish
 8. Deploy
@@ -59,9 +59,10 @@ Completed items are ~~crossed out~~.
 - ~~Tap the cat: eyes pop wide open, it hops and talks back~~
 
 ### Daily Panel: Spin the Wheel
-- Spin button shows a wheel of active daily tasks
-- Wheel spins and randomly picks one
-- Mascot announces it in a speech bubble
+- ~~Spin button shows a wheel of active daily tasks~~
+- ~~Wheel spins and randomly picks one~~
+- ~~Mascot announces it in a speech bubble~~
+- ~~Picked task is highlighted in amber until it's done~~
 
 ### Learning Panel: Focus Timer + Teach the Mascot
 - ~~Topic tag on each learning task (free-text topic box, optional)~~

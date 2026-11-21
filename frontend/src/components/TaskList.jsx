@@ -5,7 +5,8 @@ const FILTERS = ['all', 'active', 'done']
 
 // The filter pills + the list of tasks. Shared by both panels.
 // `filter` and `setFilter` come from the panel, so each panel keeps its own filter.
-export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel, onChange, onDelete }) {
+// `highlightId` (optional): the id of a task to highlight, e.g. the Spin Wheel's pick.
+export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel, highlightId, onChange, onDelete }) {
   // Work out which tasks to show based on the selected filter
   const visibleTasks = tasks.filter((t) => {
     if (filter === 'active') return !t.done
@@ -45,6 +46,7 @@ export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel
                 key={task.id}
                 task={task}
                 variant={variant}
+                highlighted={task.id === highlightId}
                 onToggle={(id, done) => onChange(id, { done })}
                 onRename={(id, title) => onChange(id, { title })}
                 onDelete={onDelete}
