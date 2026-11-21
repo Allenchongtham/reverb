@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react'
-import { createTask, deleteTask, getTasks, updateTask } from './api'
+import { addBrainNote, createTask, deleteTask, getBrain, getTasks, updateTask } from './api'
+import BrainCard from './components/BrainCard'
 import DailyPanel from './components/DailyPanel'
 import LearningPanel from './components/LearningPanel'
 import Mascot from './components/Mascot'
 import ProgressCard from './components/ProgressCard'
 import Sidebar from './components/Sidebar'
+import TeachModal from './components/TeachModal'
 import About from './pages/About'
+import Brain from './pages/Brain'
 import Settings from './pages/Settings'
+import useFocusTimer from './useFocusTimer'
+
+// How long the cat shows a short message like "Saved to your Brain!" (ms)
+const FLASH_DURATION = 3000
 
 // Read/write the display name in the browser's localStorage (a small
 // key-value store that survives page reloads). try/catch because some
@@ -33,12 +40,19 @@ export default function App() {
   const [tasks, setTasks] = useState([])
   const [ready, setReady] = useState(false) // true once tasks have loaded
   const [error, setError] = useState('')
-  const [page, setPage] = useState('home') // 'home' | 'settings' | 'about'
+  const [page, setPage] = useState('home') // 'home' | 'brain' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
   const [userName, setUserName] = useState(loadName)
   const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
+  const [brainGroups, setBrainGroups] = useState([]) // notes grouped by topic
+  const [teachTask, setTeachTask] = useState(null) // task the "What did you learn?" pop-up is for
+  const [flash, setFlash] = useState(null) // short message for the cat to say
 
-  // Load every task once when the app starts
+  // The focus timer lives here (not in the Learning panel) so it keeps
+  // running when you switch to another page. When time's up, ask what you learned.
+  const timer = useFocusTimer((task) => setTeachTask(task))
+
+  // Load every task and Brain note once when the app starts
   useEffect(() => {
     getTasks()
       .then((loaded) => {
@@ -46,7 +60,17 @@ export default function App() {
         setReady(true)
       })
       .catch(() => setError("Couldn't reach the server. Is Flask running?"))
+    getBrain()
+      .then(setBrainGroups)
+      .catch(() => {}) // the tasks request above already shows the error
   }, [])
+
+  // Clear the cat's short message after a few seconds
+  useEffect(() => {
+    if (!flash) return
+    const id = setTimeout(() => setFlash(null), FLASH_DURATION)
+    return () => clearTimeout(id)
+  }, [flash])
 
   // The handlers below call the API, then update the list.
   // `setTasks((prev) => ...)` passes a function that receives the *latest*
@@ -69,6 +93,12 @@ export default function App() {
     try {
       const updated = await updateTask(id, changes)
       setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)))
+
+      // A learning task was just finished: stop its timer and ask what you learned
+      if (updated.panel === 'learning' && changes.done === true) {
+        if (timer.task?.id === id) timer.stop()
+        setTeachTask(updated)
+      }
     } catch (err) {
       setError(err.message)
     }
@@ -78,6 +108,19 @@ export default function App() {
     try {
       await deleteTask(id)
       setTasks((prev) => prev.filter((t) => t.id !== id))
+      if (timer.task?.id === id) timer.stop() // don't keep timing a deleted task
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  // Save the "What did you learn?" note, refresh the Brain, and let the cat say thanks
+  async function handleSaveNote(task, note) {
+    try {
+      await addBrainNote(task.id, note)
+      setBrainGroups(await getBrain())
+      setTeachTask(null)
+      setFlash(`Saved to your ${task.topic || 'General'} Brain shelf! 🧠✨`)
     } catch (err) {
       setError(err.message)
     }
@@ -92,7 +135,15 @@ export default function App() {
   // Look up the picked task from the current list. Once it's done or deleted
   // this becomes undefined, so the highlight and announcement go away by themselves.
   const pickedTask = tasks.find((t) => t.id === pickedId && !t.done)
-  const announcement = pickedTask ? `Do this one! 👉 ${pickedTask.title}` : null
+
+  // What the cat announces, most important first:
+  // a short flash message > the task you're focusing on > the wheel's pick
+  let announcement = null
+  if (flash) announcement = flash
+  else if (timer.running) announcement = `Focusing on ${timer.task.title} 🎧`
+  else if (pickedTask) announcement = `Do this one! 👉 ${pickedTask.title}`
+
+  const noteCount = brainGroups.reduce((sum, group) => sum + group.notes.length, 0)
 
   const dailyTasks = tasks.filter((t) => t.panel === 'daily')
   const learningTasks = tasks.filter((t) => t.panel === 'learning')
@@ -103,7 +154,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar page={page} setPage={setPage} />
+      <Sidebar page={page} setPage={setPage} noteCount={noteCount} />
 
       <main className="starfield-bg flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
         <div className="mx-auto max-w-5xl">
@@ -118,6 +169,8 @@ export default function App() {
           )}
 
           {page === 'about' && <About onDone={() => setPage('home')} />}
+
+          {page === 'brain' && <Brain groups={brainGroups} onBack={() => setPage('home')} />}
 
           {page === 'home' && (
             <>
@@ -155,18 +208,22 @@ export default function App() {
                   />
                 </div>
                 <div className={`${mobileTab === 'learning' ? 'block' : 'hidden'} lg:block`}>
-                  <LearningPanel tasks={learningTasks} {...handlers} />
+                  <LearningPanel tasks={learningTasks} timer={timer} {...handlers} />
                 </div>
               </div>
 
-              {/* Summary cards (the "Your Brain" card joins this row in step 6) */}
+              {/* Summary cards */}
               <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <ProgressCard tasks={tasks} />
+                <BrainCard groups={brainGroups} onOpen={() => setPage('brain')} />
               </div>
             </>
           )}
         </div>
       </main>
+
+      {/* "What did you learn?" pop-up (shown when teachTask is set) */}
+      <TeachModal task={teachTask} onSave={handleSaveNote} onClose={() => setTeachTask(null)} />
     </div>
   )
 }

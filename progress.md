@@ -9,7 +9,7 @@ Completed items are ~~crossed out~~.
 3. ~~Second panel (Learning) + topic tags~~ + your UI design applied (branch `step-3-learning-panel`)
 4. ~~Mascot + moods~~ (branch `step-4-mascot`)
 5. ~~Spin the wheel~~ (branch `step-5-spin-wheel`)
-6. Focus timer + Brain page
+6. ~~Focus timer + Brain page~~ (branch `step-6-focus-brain`)
 7. Dark mode + polish
 8. Deploy
 
@@ -25,15 +25,15 @@ Completed items are ~~crossed out~~.
 
 ### Data Models
 - ~~**Task:** id, title, panel (`daily` | `learning`), topic (nullable), done, created_at, completed_at~~
-- **BrainNote:** id, task_id, topic, note, created_at (step 6)
+- ~~**BrainNote:** id, task_id, topic, note, created_at~~
 
 ### API Endpoints
 - ~~`GET /api/tasks?panel=` : list tasks~~
 - ~~`POST /api/tasks` : create~~
 - ~~`PATCH /api/tasks/<id>` : update / toggle done~~
 - ~~`DELETE /api/tasks/<id>` : delete~~
-- `GET /api/brain` : list notes grouped by topic (step 6)
-- `POST /api/brain` : add note (step 6)
+- ~~`GET /api/brain` : list notes grouped by topic~~
+- ~~`POST /api/brain` : add note~~
 
 ## Features
 
@@ -66,12 +66,12 @@ Completed items are ~~crossed out~~.
 
 ### Learning Panel: Focus Timer + Teach the Mascot
 - ~~Topic tag on each learning task (free-text topic box, optional)~~
-- 25-minute focus timer with pause/reset
-- "What did you learn?" prompt when the timer ends or the task is done
-- Brain page: notes grouped by topic, newest first
+- ~~25-minute focus timer with pause/reset (▶ on each learning task)~~
+- ~~"What did you learn?" prompt when the timer ends or the task is done~~
+- ~~Brain page: notes grouped by topic, newest first~~
 
 ### Extras from the UI design (added on request)
 - ~~"Your Progress" card: overall % done across both panels~~
-- "Your Brain" card: note + topic count, View Notes button (step 6)
+- ~~"Your Brain" card: note + topic count, View Notes button~~
 - ~~Settings page: display name (saved in the browser)~~
 - ~~About page~~

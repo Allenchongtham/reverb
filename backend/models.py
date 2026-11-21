@@ -44,6 +44,27 @@ class Task(db.Model):
         }
 
 
+class BrainNote(db.Model):
+    """A one-line "what did you learn?" note, saved after studying a learning task."""
+
+    id = db.Column(db.Integer, primary_key=True)
+    # Which task the note came from. A "foreign key" points at a row in another
+    # table (here: task.id). Nullable, so the note survives if the task is deleted.
+    task_id = db.Column(db.Integer, db.ForeignKey("task.id"), nullable=True)
+    topic = db.Column(db.String(50), nullable=False)  # copied from the task, "General" if none
+    note = db.Column(db.String(300), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "task_id": self.task_id,
+            "topic": self.topic,
+            "note": self.note,
+            "created_at": to_iso(self.created_at),
+        }
+
+
 def to_iso(dt):
     """
     Format a datetime as an ISO string ending in "Z", e.g. "2026-11-21T10:30:00Z".

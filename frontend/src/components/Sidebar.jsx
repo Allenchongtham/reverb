@@ -1,14 +1,16 @@
-import { Home, Info, Settings } from 'lucide-react'
-
-// The pages you can switch between. (Brain gets added here in step 6.)
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'about', label: 'About', icon: Info },
-]
+import { Brain, Home, Info, Settings } from 'lucide-react'
 
 // Left sidebar on desktop, a top bar on phones (the `md:` classes switch it).
-export default function Sidebar({ page, setPage }) {
+// `noteCount` is shown as a little badge next to "Brain".
+export default function Sidebar({ page, setPage, noteCount }) {
+  // The pages you can switch between
+  const NAV_ITEMS = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'brain', label: 'Brain', icon: Brain, count: noteCount },
+    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'about', label: 'About', icon: Info },
+  ]
+
   return (
     <aside className="relative flex w-full shrink-0 justify-between overflow-hidden border-b border-[#282247] bg-[#19152E] p-4 text-white md:w-60 md:flex-col md:border-r md:border-b-0 md:p-6 lg:w-64">
       {/* Pine-tree silhouette at the bottom (desktop only, just decoration) */}
@@ -61,6 +63,11 @@ export default function Sidebar({ page, setPage }) {
             >
               <Icon className="size-4" />
               <span className="hidden sm:inline">{item.label}</span>
+              {item.count > 0 && (
+                <span className="ml-auto hidden rounded-full bg-violet/30 px-2 py-0.5 text-[11px] font-extrabold text-[#DDD6FE] md:inline-block">
+                  {item.count}
+                </span>
+              )}
             </button>
           )
         })}

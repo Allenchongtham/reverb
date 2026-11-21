@@ -32,3 +32,12 @@ export function updateTask(id, changes) {
 export function deleteTask(id) {
   return request(`/api/tasks/${id}`, { method: 'DELETE' })
 }
+
+// Brain notes, grouped by topic: [{ topic: "Python", notes: [...] }, ...]
+export function getBrain() {
+  return request('/api/brain')
+}
+
+export function addBrainNote(taskId, note) {
+  return request('/api/brain', { method: 'POST', body: JSON.stringify({ task_id: taskId, note }) })
+}

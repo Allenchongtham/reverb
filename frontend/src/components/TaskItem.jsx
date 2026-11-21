@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Check, Edit3, Trash2 } from 'lucide-react'
+import { Check, Edit3, Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { topicBadge } from '../topics'
 
@@ -33,7 +33,8 @@ const STYLES = {
 
 // One row in a task list: round checkbox, title (editable), optional topic
 // badge, and edit/delete buttons. Values passed in like `task` are "props".
-export default function TaskItem({ task, variant, highlighted, onToggle, onRename, onDelete }) {
+// `onFocus` (optional, Learning panel only): shows a ▶ button that starts the focus timer.
+export default function TaskItem({ task, variant, highlighted, onToggle, onRename, onDelete, onFocus }) {
   // "State" is data a component remembers between renders.
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(task.title)
@@ -110,6 +111,16 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
       {/* Buttons: always visible on phones, appear on hover on bigger screens */}
       {!isEditing && (
         <div className="flex items-center gap-1">
+          {onFocus && !task.done && (
+            <button
+              onClick={() => onFocus(task)}
+              title="Focus 25 min on this task"
+              aria-label={`Focus on "${task.title}"`}
+              className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-[#2E2654] text-[#DDD6FE] transition-colors hover:bg-violet hover:text-white"
+            >
+              <Play className="ml-0.5 size-3 fill-current" />
+            </button>
+          )}
           <button
             onClick={startEditing}
             title="Edit"

@@ -1,9 +1,11 @@
 import { Box, Plus } from 'lucide-react'
 import { useState } from 'react'
+import FocusTimer from './FocusTimer'
 import TaskList from './TaskList'
 
-// The dark indigo "Learning" card. Same as Daily, plus a topic tag on each task.
-export default function LearningPanel({ tasks, onAdd, onChange, onDelete }) {
+// The dark indigo "Learning" card. Same as Daily, plus a topic tag on each
+// task and the 25-minute focus timer. `timer` comes from useFocusTimer in App.
+export default function LearningPanel({ tasks, timer, onAdd, onChange, onDelete }) {
   const [newTitle, setNewTitle] = useState('')
   const [topic, setTopic] = useState('') // any text, e.g. "Python" (optional)
   const [filter, setFilter] = useState('all')
@@ -29,7 +31,11 @@ export default function LearningPanel({ tasks, onAdd, onChange, onDelete }) {
         </div>
       </div>
 
+      <FocusTimer timer={timer} />
+
       <TaskList
+        highlightId={timer.task?.id}
+        onFocus={timer.start}
         tasks={tasks}
         filter={filter}
         setFilter={setFilter}

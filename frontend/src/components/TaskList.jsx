@@ -6,7 +6,8 @@ const FILTERS = ['all', 'active', 'done']
 // The filter pills + the list of tasks. Shared by both panels.
 // `filter` and `setFilter` come from the panel, so each panel keeps its own filter.
 // `highlightId` (optional): the id of a task to highlight, e.g. the Spin Wheel's pick.
-export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel, highlightId, onChange, onDelete }) {
+// `onFocus` (optional): passed to each row to show a ▶ focus button.
+export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel, highlightId, onChange, onDelete, onFocus }) {
   // Work out which tasks to show based on the selected filter
   const visibleTasks = tasks.filter((t) => {
     if (filter === 'active') return !t.done
@@ -53,6 +54,7 @@ export default function TaskList({ tasks, filter, setFilter, variant, emptyLabel
                 onToggle={(id, done) => onChange(id, { done })}
                 onRename={(id, title) => onChange(id, { title })}
                 onDelete={onDelete}
+                onFocus={onFocus}
               />
             ))}
           </AnimatePresence>
