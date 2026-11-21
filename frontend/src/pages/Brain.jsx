@@ -1,4 +1,4 @@
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { ArrowLeft, Brain as BrainIcon, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { topicBadge } from '../topics'
 
@@ -28,10 +28,12 @@ export default function Brain({ groups, onDelete, onBack }) {
         >
           <ArrowLeft className="size-4" /> Back
         </button>
+        {/* Same icon tile as the "Your Brain" card on the home page */}
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-chip text-chip-ink">
+          <BrainIcon className="size-5" />
+        </div>
         <div>
-          <h2 className="flex items-center gap-2 text-2xl font-black tracking-tight">
-            Your Brain <span className="text-xl">🧠</span>
-          </h2>
+          <h2 className="text-2xl font-black tracking-tight">Your Brain</h2>
           <p className="text-xs font-semibold text-muted">
             {noteCount} takeaway{noteCount === 1 ? '' : 's'} grouped by study topic
           </p>
@@ -40,7 +42,8 @@ export default function Brain({ groups, onDelete, onBack }) {
 
       {groups.length === 0 ? (
         <div className="rounded-3xl border border-surface-border bg-surface p-8 text-center light:shadow-sm">
-          <p className="text-sm font-bold">No notes yet 🐈‍⬛</p>
+          <BrainIcon className="mx-auto mb-3 size-8 text-chip-ink opacity-60" />
+          <p className="text-sm font-bold">No notes yet</p>
           <p className="mt-1 text-xs text-muted">
             Finish a focus session or a learning task, then teach the cat what you learned.
           </p>
