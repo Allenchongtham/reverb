@@ -43,6 +43,7 @@ Completed items are ~~crossed out~~.
 - ~~Filters: All / Active / Done~~
 - ~~Data saved in SQLite via the API~~
 - ~~Dark/light mode toggle (sun/moon switch in the sidebar, remembered in the browser)~~
+- ~~Animated sky background: moon + twinkling stars (dark), sun + clouds + birds (light)~~
 
 ### Layout
 - ~~Two panels side by side on desktop, tabs on mobile~~

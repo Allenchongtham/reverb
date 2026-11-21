@@ -6,6 +6,7 @@ import LearningPanel from './components/LearningPanel'
 import Mascot from './components/Mascot'
 import ProgressCard from './components/ProgressCard'
 import Sidebar from './components/Sidebar'
+import SkyBackdrop from './components/SkyBackdrop'
 import TeachModal from './components/TeachModal'
 import About from './pages/About'
 import Brain from './pages/Brain'
@@ -148,8 +149,12 @@ export default function App() {
     <div className="flex min-h-screen flex-col md:flex-row">
       <Sidebar page={page} setPage={setPage} noteCount={noteCount} theme={theme} setTheme={setTheme} />
 
-      <main className="starfield-bg flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
-        <div className="mx-auto max-w-5xl">
+      <main className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+        {/* Moon + stars (dark) or sun + clouds + birds (light), behind everything */}
+        <SkyBackdrop theme={theme} />
+
+        {/* relative = drawn above the sky */}
+        <div className="relative mx-auto max-w-5xl">
           {error && (
             <p className="mb-4 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-sm font-semibold text-red-300 light:text-red-700">
               {error}
