@@ -41,3 +41,7 @@ export function getBrain() {
 export function addBrainNote(taskId, note) {
   return request('/api/brain', { method: 'POST', body: JSON.stringify({ task_id: taskId, note }) })
 }
+
+export function deleteBrainNote(id) {
+  return request(`/api/brain/${id}`, { method: 'DELETE' })
+}

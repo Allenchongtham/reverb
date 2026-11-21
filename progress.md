@@ -1,6 +1,6 @@
 # Progress
 
-Completed items are ~~crossed out~~.
+Completed items are ~~crossed out~~. For a full description of every feature, see [`FEATURES.md`](FEATURES.md).
 
 ## Build Order
 
@@ -34,6 +34,7 @@ Completed items are ~~crossed out~~.
 - ~~`DELETE /api/tasks/<id>` : delete~~
 - ~~`GET /api/brain` : list notes grouped by topic~~
 - ~~`POST /api/brain` : add note~~
+- ~~`DELETE /api/brain/<id>` : delete note~~
 
 ## Features
 
@@ -71,6 +72,7 @@ Completed items are ~~crossed out~~.
 - ~~Adjustable focus length: any 1–180 minutes (− / + or type it), remembered in the browser~~
 - ~~"What did you learn?" prompt when the timer ends or the task is done~~
 - ~~Brain page: notes grouped by topic, newest first~~
+- ~~Delete a Brain note (with a "Delete?" confirm)~~
 
 ### Extras from the UI design (added on request)
 - ~~"Your Progress" card: overall % done across both panels~~

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addBrainNote, createTask, deleteTask, getBrain, getTasks, updateTask } from './api'
+import { addBrainNote, createTask, deleteBrainNote, deleteTask, getBrain, getTasks, updateTask } from './api'
 import BrainCard from './components/BrainCard'
 import DailyPanel from './components/DailyPanel'
 import LearningPanel from './components/LearningPanel'
@@ -119,6 +119,16 @@ export default function App() {
     }
   }
 
+  // Delete a Brain note, then reload the groups (an emptied topic disappears)
+  async function handleDeleteNote(id) {
+    try {
+      await deleteBrainNote(id)
+      setBrainGroups(await getBrain())
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   function handleSaveName(name) {
     const finalName = name || 'Allen'
     setUserName(finalName)
@@ -167,7 +177,7 @@ export default function App() {
 
           {page === 'about' && <About onDone={() => setPage('home')} />}
 
-          {page === 'brain' && <Brain groups={brainGroups} onBack={() => setPage('home')} />}
+          {page === 'brain' && <Brain groups={brainGroups} onDelete={handleDeleteNote} onBack={() => setPage('home')} />}
 
           {page === 'home' && (
             <>

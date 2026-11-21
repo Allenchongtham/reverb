@@ -154,6 +154,17 @@ def create_brain_note():
     return jsonify(note.to_dict()), 201
 
 
+@app.delete("/api/brain/<int:note_id>")
+def delete_brain_note(note_id):
+    """Delete one Brain note."""
+    note = db.session.get(BrainNote, note_id)
+    if note is None:
+        return error("note not found", 404)
+    db.session.delete(note)
+    db.session.commit()
+    return "", 204
+
+
 if __name__ == "__main__":
     # debug=True auto-reloads the server when you save a file.
     app.run(debug=True, port=5000)
