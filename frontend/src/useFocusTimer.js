@@ -1,14 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
+import { loadText, saveText } from './storage'
 
-export const FOCUS_SECONDS = 25 * 60 // 25 minutes
+// You can choose any whole number of minutes in this range
+export const MIN_MINUTES = 1
+export const MAX_MINUTES = 180
+const DEFAULT_MINUTES = 25
+
+// Turn any number into a valid length: a whole number between 1 and 180
+export function clampMinutes(value) {
+  const whole = Math.round(Number(value))
+  if (Number.isNaN(whole)) return DEFAULT_MINUTES
+  return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, whole))
+}
+
+// The length you picked last time (remembered in the browser), or 25
+function savedMinutes() {
+  return clampMinutes(loadText('focusMinutes', DEFAULT_MINUTES))
+}
 
 // A "custom hook": a function starting with "use" that bundles state and
-// effects so a component can reuse them. This one runs the 25-minute timer.
+// effects so a component can reuse them. This one runs the focus timer.
 //
 // `onFinish(task)` is called when the time runs out.
 export default function useFocusTimer(onFinish) {
+  const [minutes, setMinutesState] = useState(savedMinutes) // chosen session length
+  const duration = minutes * 60 // the same, in seconds
   const [task, setTask] = useState(null) // the learning task being focused on
-  const [secondsLeft, setSecondsLeft] = useState(FOCUS_SECONDS)
+  const [secondsLeft, setSecondsLeft] = useState(duration)
   const [running, setRunning] = useState(false)
 
   // When the timer should hit zero, as a timestamp. We work out the time left
@@ -35,17 +53,26 @@ export default function useFocusTimer(onFinish) {
       // Time's up: stop, reset the clock, and tell the app
       clearInterval(id)
       setRunning(false)
-      setSecondsLeft(FOCUS_SECONDS)
+      setSecondsLeft(duration)
       onFinishRef.current(task)
     }, 250)
     return () => clearInterval(id) // stop the interval when paused/finished
-  }, [running, task])
+  }, [running, task, duration])
 
-  // Start a fresh 25 minutes on a task
+  // Change the session length (not allowed mid-run). This also resets the clock.
+  function setMinutes(value) {
+    if (running) return
+    const next = clampMinutes(value)
+    setMinutesState(next)
+    setSecondsLeft(next * 60)
+    saveText('focusMinutes', String(next))
+  }
+
+  // Start a fresh session on a task
   function start(newTask) {
     setTask(newTask)
-    endTime.current = Date.now() + FOCUS_SECONDS * 1000
-    setSecondsLeft(FOCUS_SECONDS)
+    endTime.current = Date.now() + duration * 1000
+    setSecondsLeft(duration)
     setRunning(true)
   }
 
@@ -61,7 +88,7 @@ export default function useFocusTimer(onFinish) {
 
   function reset() {
     setRunning(false)
-    setSecondsLeft(FOCUS_SECONDS)
+    setSecondsLeft(duration)
   }
 
   // Stop completely and forget the task (e.g. it was finished or deleted)
@@ -70,5 +97,5 @@ export default function useFocusTimer(onFinish) {
     setTask(null)
   }
 
-  return { task, secondsLeft, running, start, pause, resume, reset, stop }
+  return { task, secondsLeft, running, minutes, duration, setMinutes, start, pause, resume, reset, stop }
 }

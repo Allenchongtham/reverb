@@ -1,7 +1,7 @@
 // A short page describing the app.
 export default function About({ onDone }) {
   return (
-    <div className="mt-6 max-w-xl space-y-3 rounded-3xl border border-[#322A59] bg-[#1E1936] p-6 sm:p-7">
+    <div className="mt-6 max-w-xl space-y-3 rounded-3xl border border-surface-border bg-surface p-6 sm:p-7 light:shadow-sm">
       <h2 className="text-xl font-extrabold">About reverb 🐈‍⬛🧣</h2>
       <p className="text-sm leading-relaxed opacity-85">
         <strong>reverb</strong> pairs everyday momentum with deep study sessions. Spin the amber

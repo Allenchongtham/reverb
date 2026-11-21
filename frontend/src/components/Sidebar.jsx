@@ -1,8 +1,10 @@
-import { Brain, Home, Info, Settings } from 'lucide-react'
+import { Brain, Home, Info, Moon, Settings, Sun } from 'lucide-react'
 
 // Left sidebar on desktop, a top bar on phones (the `md:` classes switch it).
 // `noteCount` is shown as a little badge next to "Brain".
-export default function Sidebar({ page, setPage, noteCount }) {
+// `theme` / `setTheme`: the sun/moon switch at the bottom ('dark' or 'light').
+// The sidebar itself stays dark in both themes.
+export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
   // The pages you can switch between
   const NAV_ITEMS = [
     { id: 'home', label: 'Home', icon: Home },
@@ -12,7 +14,7 @@ export default function Sidebar({ page, setPage, noteCount }) {
   ]
 
   return (
-    <aside className="relative flex w-full shrink-0 justify-between overflow-hidden border-b border-[#282247] bg-[#19152E] p-4 text-white md:w-60 md:flex-col md:border-r md:border-b-0 md:p-6 lg:w-64">
+    <aside className="relative flex w-full shrink-0 justify-between overflow-hidden items-center gap-2 border-b border-sidebar-border bg-sidebar p-4 text-white md:w-60 md:flex-col md:border-r md:border-b-0 md:p-6 lg:w-64">
       {/* Pine-tree silhouette at the bottom (desktop only, just decoration) */}
       <svg
         viewBox="0 0 240 90"
@@ -41,7 +43,7 @@ export default function Sidebar({ page, setPage, noteCount }) {
             />
           </svg>
         </div>
-        <span className="text-xl font-extrabold tracking-tight">reverb</span>
+        <span className="hidden text-xl font-extrabold tracking-tight sm:inline">reverb</span>
       </button>
 
       {/* Navigation links */}
@@ -73,12 +75,45 @@ export default function Sidebar({ page, setPage, noteCount }) {
         })}
       </nav>
 
+      {/* Theme switch: pinned to the bottom on desktop, at the end of the top bar on phones */}
+      <ThemeToggle theme={theme} setTheme={setTheme} />
+
       {/* Motto (desktop only) */}
-      <p className="relative z-10 hidden text-center text-xs leading-relaxed font-semibold text-[#C7BFEF] md:block">
+      <p className="relative z-10 mt-4 hidden text-center text-xs leading-relaxed font-semibold text-[#C7BFEF] md:block">
         Small steps.
         <br />
         Big dreams. ✨
       </p>
     </aside>
+  )
+}
+
+// Sun / moon pill. The active side is filled in.
+function ThemeToggle({ theme, setTheme }) {
+  const options = [
+    { id: 'light', label: 'Light mode', icon: Sun, active: 'bg-[#FBBF24] text-[#1E1936]' },
+    { id: 'dark', label: 'Dark mode', icon: Moon, active: 'bg-violet text-white' },
+  ]
+  return (
+    <div className="relative z-10 flex shrink-0 gap-1 self-center rounded-full border border-[#3A3166] bg-[#2A234D] p-1 md:mt-auto">
+      {options.map((option) => {
+        const Icon = option.icon
+        const isActive = theme === option.id
+        return (
+          <button
+            key={option.id}
+            onClick={() => setTheme(option.id)}
+            aria-label={option.label}
+            aria-pressed={isActive}
+            title={option.label}
+            className={`flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors ${
+              isActive ? option.active : 'text-[#B2A9D9] hover:text-white'
+            }`}
+          >
+            <Icon className="size-4" />
+          </button>
+        )
+      })}
+    </div>
   )
 }

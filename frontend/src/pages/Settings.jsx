@@ -13,7 +13,7 @@ export default function Settings({ userName, onSave, onDone }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 max-w-lg rounded-3xl border border-[#322A59] bg-[#1E1936] p-6">
+    <form onSubmit={handleSubmit} className="mt-6 max-w-lg rounded-3xl border border-surface-border bg-surface p-6 light:shadow-sm">
       <h2 className="mb-1 text-xl font-extrabold">Preferences</h2>
       <p className="mb-5 text-xs opacity-70">Personalize your reverb workspace.</p>
 
@@ -24,7 +24,7 @@ export default function Settings({ userName, onSave, onDone }) {
         id="display-name"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        className="mb-5 w-full rounded-2xl border border-[#322A59] bg-[#141124] px-4 py-3 text-sm font-bold text-white outline-none focus:border-violet"
+        className="mb-5 w-full rounded-2xl border border-surface-border bg-sunken px-4 py-3 text-sm font-bold text-ink outline-none focus:border-violet"
       />
 
       <button

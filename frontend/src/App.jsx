@@ -10,28 +10,11 @@ import TeachModal from './components/TeachModal'
 import About from './pages/About'
 import Brain from './pages/Brain'
 import Settings from './pages/Settings'
+import { loadText, saveText } from './storage'
 import useFocusTimer from './useFocusTimer'
 
 // How long the cat shows a short message like "Saved to your Brain!" (ms)
 const FLASH_DURATION = 3000
-
-// Read/write the display name in the browser's localStorage (a small
-// key-value store that survives page reloads). try/catch because some
-// browsers block it, e.g. in private mode; then we just use the default.
-function loadName() {
-  try {
-    return localStorage.getItem('userName') || 'Allen'
-  } catch {
-    return 'Allen'
-  }
-}
-function saveName(name) {
-  try {
-    localStorage.setItem('userName', name)
-  } catch {
-    // ignore: the name just won't be remembered after a reload
-  }
-}
 
 export default function App() {
   // All tasks from both panels live here, in the top component, because
@@ -42,15 +25,24 @@ export default function App() {
   const [error, setError] = useState('')
   const [page, setPage] = useState('home') // 'home' | 'brain' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
-  const [userName, setUserName] = useState(loadName)
+  const [userName, setUserName] = useState(() => loadText('userName', 'Allen') || 'Allen')
   const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
   const [brainGroups, setBrainGroups] = useState([]) // notes grouped by topic
   const [teachTask, setTeachTask] = useState(null) // task the "What did you learn?" pop-up is for
   const [flash, setFlash] = useState(null) // short message for the cat to say
+  // 'dark' or 'light'. index.html already set it on <html> from last time, so start from that.
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
   // The focus timer lives here (not in the Learning panel) so it keeps
   // running when you switch to another page. When time's up, ask what you learned.
   const timer = useFocusTimer((task) => setTeachTask(task))
+
+  // Whenever the theme changes: put it on <html> (index.css swaps every color
+  // based on data-theme) and remember it for next time.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    saveText('theme', theme)
+  }, [theme])
 
   // Load every task and Brain note once when the app starts
   useEffect(() => {
@@ -129,7 +121,7 @@ export default function App() {
   function handleSaveName(name) {
     const finalName = name || 'Allen'
     setUserName(finalName)
-    saveName(finalName)
+    saveText('userName', finalName)
   }
 
   // Look up the picked task from the current list. Once it's done or deleted
@@ -154,12 +146,12 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar page={page} setPage={setPage} noteCount={noteCount} />
+      <Sidebar page={page} setPage={setPage} noteCount={noteCount} theme={theme} setTheme={setTheme} />
 
       <main className="starfield-bg flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
         <div className="mx-auto max-w-5xl">
           {error && (
-            <p className="mb-4 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-sm font-semibold text-red-300">
+            <p className="mb-4 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-sm font-semibold text-red-300 light:text-red-700">
               {error}
             </p>
           )}
@@ -175,11 +167,11 @@ export default function App() {
           {page === 'home' && (
             <>
               {/* Phone-only tabs to switch panels (hidden on large screens) */}
-              <div className="my-4 grid grid-cols-2 rounded-2xl border border-[#352D5C] bg-[#221C3D] p-1.5 lg:hidden">
+              <div className="my-4 grid grid-cols-2 rounded-2xl border border-tabs-border bg-tabs p-1.5 lg:hidden">
                 <button
                   onClick={() => setMobileTab('daily')}
                   className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition-all ${
-                    mobileTab === 'daily' ? 'bg-[#F6B253] text-[#2A1B0C] shadow' : 'text-[#B2A9D9]'
+                    mobileTab === 'daily' ? 'bg-amber text-on-amber shadow' : 'text-tab-idle'
                   }`}
                 >
                   Daily ({countDone(dailyTasks)}/{dailyTasks.length})
@@ -187,7 +179,7 @@ export default function App() {
                 <button
                   onClick={() => setMobileTab('learning')}
                   className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition-all ${
-                    mobileTab === 'learning' ? 'bg-violet text-white shadow' : 'text-[#B2A9D9]'
+                    mobileTab === 'learning' ? 'bg-violet text-white shadow' : 'text-tab-idle'
                   }`}
                 >
                   Learning ({countDone(learningTasks)}/{learningTasks.length})

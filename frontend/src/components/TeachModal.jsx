@@ -44,13 +44,13 @@ function TeachForm({ task, onSave, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="teach-title"
-        className="w-full max-w-md rounded-3xl border border-[#3E346E] bg-[#1F1A38] p-6 text-[#F5F3FF] shadow-2xl sm:p-7"
+        className="w-full max-w-md rounded-3xl border border-surface-border bg-surface p-6 text-ink shadow-2xl sm:p-7"
       >
         <div className="mb-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-[#A78BFA] uppercase">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-violet uppercase">
             <Brain className="size-4" /> Teach the Mascot
           </span>
-          <button onClick={onClose} title="Close" className="cursor-pointer rounded-full p-1.5 text-gray-300 hover:bg-white/10">
+          <button onClick={onClose} title="Close" className="cursor-pointer rounded-full p-1.5 text-muted hover:bg-white/10 light:hover:bg-black/5">
             <X className="size-4" />
           </button>
         </div>
@@ -58,9 +58,9 @@ function TeachForm({ task, onSave, onClose }) {
         <h3 id="teach-title" className="text-xl font-extrabold">
           What did you learn?
         </h3>
-        <p className="mt-1 mb-4 text-xs text-[#BDB5E6]">
-          Jot down one line from <span className="font-bold text-white">"{task.title}"</span> for your{' '}
-          <span className="font-bold text-[#A78BFA]">{task.topic || 'General'}</span> Brain shelf.
+        <p className="mt-1 mb-4 text-xs text-muted">
+          Jot down one line from <span className="font-bold text-ink">"{task.title}"</span> for your{' '}
+          <span className="font-bold text-violet">{task.topic || 'General'}</span> Brain shelf.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -70,20 +70,20 @@ function TeachForm({ task, onSave, onClose }) {
             onChange={(event) => setNote(event.target.value)}
             maxLength={300}
             placeholder="e.g. Decorators wrap a function to add behavior"
-            className="w-full rounded-2xl border border-[#3B3169] bg-[#141124] px-4 py-3.5 text-sm font-medium text-white placeholder-[#6D6499] outline-none focus:border-[#8B5CF6]"
+            className="w-full rounded-2xl border border-surface-border bg-sunken px-4 py-3.5 text-sm font-medium text-ink placeholder-faint outline-none focus:border-violet"
           />
           <div className="flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-xl px-4 py-2.5 text-xs font-bold text-[#A69ED1] hover:bg-white/5"
+              className="cursor-pointer rounded-xl px-4 py-2.5 text-xs font-bold text-muted hover:bg-white/5 light:hover:bg-black/5"
             >
               Skip
             </button>
             <button
               type="submit"
               disabled={!note.trim() || saving}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-violet px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-[#7C5CFF]/30 transition-all hover:bg-violet-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-violet px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-violet/30 transition-all hover:bg-violet-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Send className="size-3.5" /> Save Note
             </button>

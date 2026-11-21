@@ -85,17 +85,17 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
       exit={{ opacity: 0, height: 0 }}
       className="mb-4 overflow-hidden"
     >
-      <div className="relative rounded-2xl border border-[#5C4128] bg-gradient-to-br from-[#3A2818]/80 to-[#2B1D17]/80 p-4 shadow-inner">
+      <div className="relative rounded-2xl border border-wh-border bg-gradient-to-br from-wh-from to-wh-to p-4 shadow-inner">
         <button
           onClick={onClose}
           title="Close wheel"
-          className="absolute top-2.5 right-2.5 cursor-pointer rounded-full p-1 text-[#E8C9A0] transition-colors hover:bg-white/10"
+          className="absolute top-2.5 right-2.5 cursor-pointer rounded-full p-1 text-wh-close transition-colors hover:bg-white/10 light:hover:bg-black/5"
         >
           <X className="size-4" />
         </button>
 
         {tasks.length === 0 ? (
-          <div className="py-6 text-center text-[#F3D9B5]">
+          <div className="py-6 text-center text-wh-ink">
             <p className="text-sm font-extrabold">All daily tasks are done! 🌱</p>
             <p className="mt-0.5 text-xs opacity-75">Add a new daily task to spin again.</p>
           </div>
@@ -150,14 +150,14 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
             </div>
 
             {/* Result card */}
-            <div className="w-full flex-1 rounded-2xl border border-[#5C4128] bg-[#1E1520]/80 p-3.5 shadow-sm">
-              <p className="mb-2 text-xs font-extrabold text-[#F6B253]">💡 Do this one!</p>
+            <div className="w-full flex-1 rounded-2xl border border-wh-card-border bg-wh-card p-3.5 shadow-sm">
+              <p className="mb-2 text-xs font-extrabold text-wh-title">💡 Do this one!</p>
               {pickedTask && !isSpinning ? (
-                <div className="rounded-xl border border-[#F6B253]/60 bg-[#3A2A1A] p-2.5 text-xs font-extrabold text-[#FBF3EA] sm:text-sm">
+                <div className="rounded-xl border border-amber/60 bg-wh-picked p-2.5 text-xs font-extrabold text-wh-picked-ink sm:text-sm">
                   {pickedTask.title}
                 </div>
               ) : (
-                <p className="text-xs leading-relaxed font-semibold text-[#D9C2A8]">
+                <p className="text-xs leading-relaxed font-semibold text-wh-card-ink">
                   {isSpinning ? 'Spinning…' : (
                     <>
                       Tap <span className="font-extrabold">Spin</span> in the center of the wheel to let reverb

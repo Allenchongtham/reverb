@@ -25,16 +25,16 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
   }
 
   return (
-    <section className="rounded-[28px] border border-[#4A3350] bg-gradient-to-b from-[#2F2036] to-[#1E1524] p-5 text-[#FBF3EA] shadow-[0_18px_40px_rgba(10,7,24,0.5)] sm:p-6">
+    <section className="rounded-[28px] border border-dp-border bg-gradient-to-b from-dp-from to-dp-to p-5 text-dp-ink shadow-[0_18px_40px_rgba(10,7,24,0.5)] sm:p-6 light:shadow-[0_12px_30px_rgba(140,90,30,0.12)]">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-2xl border border-[#7A5530] bg-[#3D2A1C] text-[#F6B253]">
+          <div className="flex size-11 items-center justify-center rounded-2xl border border-dp-icon-border bg-dp-icon text-dp-icon-ink">
             <Calendar className="size-5" />
           </div>
           <div>
             <h2 className="text-xl leading-tight font-extrabold">Daily</h2>
-            <p className="text-xs font-semibold text-[#C9B3C4]">Get through your day!</p>
+            <p className="text-xs font-semibold text-dp-muted">Get through your day!</p>
           </div>
         </div>
 
@@ -70,17 +70,17 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
 
       {/* Add-task pill input */}
       <form onSubmit={handleAdd} className="relative">
-        <Plus className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#A08A9C]" />
+        <Plus className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-dp-faint" />
         <input
           value={newTitle}
           onChange={(event) => setNewTitle(event.target.value)}
           placeholder="Add a daily task..."
-          className="w-full rounded-full border border-[#4A3350] bg-[#1A1220] py-3 pr-12 pl-10 text-sm font-bold text-white placeholder-[#8C7487] outline-none focus:border-[#F6B253]"
+          className="w-full rounded-full border border-dp-input-border bg-dp-input py-3 pr-12 pl-10 text-sm font-bold text-dp-ink placeholder-dp-faint outline-none focus:border-amber"
         />
         <button
           type="submit"
           aria-label="Add daily task"
-          className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#F6B253] text-[#2A1B0C] transition-colors hover:bg-[#F8C273]"
+          className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-amber text-on-amber transition-colors hover:bg-amber-hover"
         >
           <ArrowRight className="size-4" />
         </button>

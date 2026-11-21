@@ -2,24 +2,279 @@
 @import "tailwindcss";
 
 /*
-  Theme tokens. Tailwind turns "--font-sans" into the default font, and each
-  "--color-xxx" into classes like bg-xxx / text-xxx / border-xxx.
-  Most colors in the components are copied straight from the UI design as
-  exact hex values, e.g. bg-[#1E1936]. These tokens are the ones used everywhere.
+  A custom "light:" prefix for the few one-off colors that aren't tokens.
+  Example: "text-red-300 light:text-red-700" = light red in dark mode,
+  dark red in light mode.
 */
-@theme {
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/*
+  ===========================================================================
+  THEMES
+  Every color has a job ("page background", "Daily row border", ...).
+  Each job is a CSS variable with a DARK value here on :root, and a LIGHT
+  value further down. Switching theme = setting data-theme="light" on <html>,
+  which swaps all the values at once. Components never use the hex codes
+  directly; they use the job names (bg-page, text-ink, border-dp-border...).
+  ===========================================================================
+*/
+:root {
+  color-scheme: dark; /* tells the browser to draw form controls dark too */
+
+  /* --- Whole app --- */
+  --page: #141124; /* page background */
+  --ink: #f5f3ff; /* main text */
+  --muted: #a69ed1; /* secondary text */
+  --faint: #8b82b8; /* hints, placeholders */
+  --surface: #1e1936; /* cards: progress, brain, settings, pop-up */
+  --surface-border: #322a59;
+  --sunken: #141124; /* inputs / items inside a card */
+  --chip: #2a234d; /* small pills like "3 notes" */
+  --chip-ink: #c4b5fd;
+  --tabs: #221c3d; /* phone tab bar */
+  --tabs-border: #352d5c;
+  --tab-idle: #b2a9d9;
+  --sidebar: #19152e;
+  --sidebar-border: #282247;
+
+  /* --- Learning panel (cool indigo, violet accents) --- */
+  --lp-from: #231d3f; /* card gradient top */
+  --lp-to: #1a1530; /* card gradient bottom */
+  --lp-border: #382f66;
+  --lp-row: #19142e;
+  --lp-row-hover: #221c3d;
+  --lp-row-border: #2f2757;
+  --lp-row-hl: #2d2457; /* row being focused on */
+  --lp-ink: #f5f3ff;
+  --lp-muted: #a69ed1;
+  --lp-faint: #8b82b8;
+  --lp-done: #6e6599; /* finished task title */
+  --lp-check: #5c518f; /* empty checkbox ring */
+  --lp-input: #151126;
+  --lp-input-border: #352c61;
+  --lp-chip: #2b244d; /* idle filter pill, topic box */
+  --lp-chip-ink: #aba2d6;
+  --lp-btn: #2e2654; /* round buttons (▶, +, reset) */
+  --lp-btn-ink: #ddd6fe;
+  --lp-icon: #342b61; /* header icon box */
+  --lp-icon-border: #514494;
+  --lp-soft: #c4b5fd; /* soft violet text/icons */
+  --lp-track: #2d2554; /* timer ring background */
+  --lp-divider: #2f2757;
+  --lp-pill: #131024; /* active filter pill */
+  --lp-pill-border: #52468c;
+
+  /* --- Daily panel (warm plum, amber accents) --- */
+  --dp-from: #2f2036;
+  --dp-to: #1e1524;
+  --dp-border: #4a3350;
+  --dp-row: #241a2b;
+  --dp-row-hover: #2d2135;
+  --dp-row-border: #3e2c45;
+  --dp-row-hl: #3a2a1a; /* the wheel's pick */
+  --dp-ink: #fbf3ea;
+  --dp-muted: #c9b3c4;
+  --dp-faint: #a08a9c;
+  --dp-done: #8c7487;
+  --dp-check: #7a5f78;
+  --dp-input: #1a1220;
+  --dp-input-border: #4a3350;
+  --dp-chip: #3a2a40;
+  --dp-chip-ink: #c9b3c4;
+  --dp-icon: #3d2a1c;
+  --dp-icon-border: #7a5530;
+  --dp-icon-ink: #f6b253;
+
+  /* --- Spin wheel box (the wheel itself is always amber) --- */
+  --wh-from: #3a2818;
+  --wh-to: #2b1d17;
+  --wh-border: #5c4128;
+  --wh-ink: #f3d9b5;
+  --wh-close: #e8c9a0;
+  --wh-title: #f6b253;
+  --wh-card: #1e1520;
+  --wh-card-border: #5c4128;
+  --wh-card-ink: #d9c2a8;
+  --wh-picked: #3a2a1a;
+  --wh-picked-ink: #fbf3ea;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* --- Whole app --- */
+  --page: #f3effb;
+  --ink: #231d38;
+  --muted: #6b6199;
+  --faint: #8e84ad;
+  --surface: #ffffff;
+  --surface-border: #e4ddf7;
+  --sunken: #faf8ff;
+  --chip: #f3efff;
+  --chip-ink: #6d28d9;
+  --tabs: #ffffff;
+  --tabs-border: #e4ddf7;
+  --tab-idle: #6b6199;
+  --sidebar: #251f42; /* the sidebar stays dark, like the original design */
+  --sidebar-border: #352d5c;
+
+  /* --- Learning panel (soft lavender) --- */
+  --lp-from: #f7f4ff;
+  --lp-to: #ece6fd;
+  --lp-border: #d9cff7;
+  --lp-row: #ffffff;
+  --lp-row-hover: #fbf9ff;
+  --lp-row-border: #e4dcf8;
+  --lp-row-hl: #efe9ff;
+  --lp-ink: #231d38;
+  --lp-muted: #6b6199;
+  --lp-faint: #8e84ad;
+  --lp-done: #a59dc2;
+  --lp-check: #b8aed4;
+  --lp-input: #ffffff;
+  --lp-input-border: #d9cff7;
+  --lp-chip: #ede7fd;
+  --lp-chip-ink: #5e548e;
+  --lp-btn: #e6defc;
+  --lp-btn-ink: #5b3fd9;
+  --lp-icon: #ede7fd;
+  --lp-icon-border: #d9cff7;
+  --lp-soft: #6d28d9;
+  --lp-track: #e4dcfb;
+  --lp-divider: #e2daf8;
+  --lp-pill: #231d38;
+  --lp-pill-border: #231d38;
+
+  /* --- Daily panel (warm cream / peach) --- */
+  --dp-from: #fff9f1;
+  --dp-to: #fdefdf;
+  --dp-border: #f2d9b8;
+  --dp-row: #ffffff;
+  --dp-row-hover: #fffdf9;
+  --dp-row-border: #f1e1cc;
+  --dp-row-hl: #fef3c7;
+  --dp-ink: #2b2118;
+  --dp-muted: #8a6e55;
+  --dp-faint: #a88e76;
+  --dp-done: #bba38d;
+  --dp-check: #d6bfa5;
+  --dp-input: #ffffff;
+  --dp-input-border: #ebd3b3;
+  --dp-chip: #fbebd6;
+  --dp-chip-ink: #8a6e55;
+  --dp-icon: #fde4c3;
+  --dp-icon-border: #f6c88f;
+  --dp-icon-ink: #b45309;
+
+  /* --- Spin wheel box --- */
+  --wh-from: #fdebd0;
+  --wh-to: #f8dfc2;
+  --wh-border: #f3c98b;
+  --wh-ink: #6e4720;
+  --wh-close: #8c5a2b;
+  --wh-title: #92400e;
+  --wh-card: #fffdf9;
+  --wh-card-border: #f3d5a5;
+  --wh-card-ink: #78532b;
+  --wh-picked: #fef3c7;
+  --wh-picked-ink: #262038;
+}
+
+/*
+  Hand the variables to Tailwind so it makes classes for them:
+  --color-page -> bg-page, text-page, border-page, ...
+  "inline" means the classes point straight at the variables, so they
+  change when the theme changes.
+*/
+@theme inline {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-night: #141124; /* page background */
-  --color-violet: #7c5cff; /* main accent (buttons, active states) */
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-surface: var(--surface);
+  --color-surface-border: var(--surface-border);
+  --color-sunken: var(--sunken);
+  --color-chip: var(--chip);
+  --color-chip-ink: var(--chip-ink);
+  --color-tabs: var(--tabs);
+  --color-tabs-border: var(--tabs-border);
+  --color-tab-idle: var(--tab-idle);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --color-lp-from: var(--lp-from);
+  --color-lp-to: var(--lp-to);
+  --color-lp-border: var(--lp-border);
+  --color-lp-row: var(--lp-row);
+  --color-lp-row-hover: var(--lp-row-hover);
+  --color-lp-row-border: var(--lp-row-border);
+  --color-lp-row-hl: var(--lp-row-hl);
+  --color-lp-ink: var(--lp-ink);
+  --color-lp-muted: var(--lp-muted);
+  --color-lp-faint: var(--lp-faint);
+  --color-lp-done: var(--lp-done);
+  --color-lp-check: var(--lp-check);
+  --color-lp-input: var(--lp-input);
+  --color-lp-input-border: var(--lp-input-border);
+  --color-lp-chip: var(--lp-chip);
+  --color-lp-chip-ink: var(--lp-chip-ink);
+  --color-lp-btn: var(--lp-btn);
+  --color-lp-btn-ink: var(--lp-btn-ink);
+  --color-lp-icon: var(--lp-icon);
+  --color-lp-icon-border: var(--lp-icon-border);
+  --color-lp-soft: var(--lp-soft);
+  --color-lp-track: var(--lp-track);
+  --color-lp-divider: var(--lp-divider);
+  --color-lp-pill: var(--lp-pill);
+  --color-lp-pill-border: var(--lp-pill-border);
+
+  --color-dp-from: var(--dp-from);
+  --color-dp-to: var(--dp-to);
+  --color-dp-border: var(--dp-border);
+  --color-dp-row: var(--dp-row);
+  --color-dp-row-hover: var(--dp-row-hover);
+  --color-dp-row-border: var(--dp-row-border);
+  --color-dp-row-hl: var(--dp-row-hl);
+  --color-dp-ink: var(--dp-ink);
+  --color-dp-muted: var(--dp-muted);
+  --color-dp-faint: var(--dp-faint);
+  --color-dp-done: var(--dp-done);
+  --color-dp-check: var(--dp-check);
+  --color-dp-input: var(--dp-input);
+  --color-dp-input-border: var(--dp-input-border);
+  --color-dp-chip: var(--dp-chip);
+  --color-dp-chip-ink: var(--dp-chip-ink);
+  --color-dp-icon: var(--dp-icon);
+  --color-dp-icon-border: var(--dp-icon-border);
+  --color-dp-icon-ink: var(--dp-icon-ink);
+
+  --color-wh-from: var(--wh-from);
+  --color-wh-to: var(--wh-to);
+  --color-wh-border: var(--wh-border);
+  --color-wh-ink: var(--wh-ink);
+  --color-wh-close: var(--wh-close);
+  --color-wh-title: var(--wh-title);
+  --color-wh-card: var(--wh-card);
+  --color-wh-card-border: var(--wh-card-border);
+  --color-wh-card-ink: var(--wh-card-ink);
+  --color-wh-picked: var(--wh-picked);
+  --color-wh-picked-ink: var(--wh-picked-ink);
+
+  /* Same in both themes */
+  --color-violet: #7c5cff;
   --color-violet-hover: #6a48f5;
+  --color-amber: #f6b253;
+  --color-amber-hover: #f8c273;
+  --color-on-amber: #2a1b0c; /* text on amber buttons */
 }
 
 body {
-  @apply bg-night font-sans text-[#F5F3FF] antialiased;
+  @apply bg-page font-sans text-ink antialiased transition-colors duration-300;
 }
 
-/* Tiny scattered "stars" behind the main area (from the design). */
+/* Tiny scattered "stars" behind the main area (dark mode only). */
 .starfield-bg {
   background-image:
     radial-gradient(1.5px 1.5px at 18% 14%, rgba(216, 180, 254, 0.55) 50%, transparent 100%),
@@ -27,6 +282,9 @@ body {
     radial-gradient(1.5px 1.5px at 74% 16%, rgba(196, 181, 253, 0.5) 50%, transparent 100%),
     radial-gradient(1px 1px at 88% 28%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
     radial-gradient(1.5px 1.5px at 28% 34%, rgba(167, 139, 250, 0.35) 50%, transparent 100%);
+}
+[data-theme="light"] .starfield-bg {
+  background-image: none;
 }
 
 /*

@@ -10,7 +10,7 @@ Completed items are ~~crossed out~~.
 4. ~~Mascot + moods~~ (branch `step-4-mascot`)
 5. ~~Spin the wheel~~ (branch `step-5-spin-wheel`)
 6. ~~Focus timer + Brain page~~ (branch `step-6-focus-brain`)
-7. Dark mode + polish
+7. Dark mode + polish (branch `step-7-theme-polish`, in progress: ~~light/dark theme~~, ~~adjustable timer~~, polish next)
 8. Deploy
 
 ## Setup
@@ -42,7 +42,7 @@ Completed items are ~~crossed out~~.
 - ~~Mark tasks done with strike-through animation~~
 - ~~Filters: All / Active / Done~~
 - ~~Data saved in SQLite via the API~~
-- Dark/light mode toggle (step 7)
+- ~~Dark/light mode toggle (sun/moon switch in the sidebar, remembered in the browser)~~
 
 ### Layout
 - ~~Two panels side by side on desktop, tabs on mobile~~
@@ -67,6 +67,7 @@ Completed items are ~~crossed out~~.
 ### Learning Panel: Focus Timer + Teach the Mascot
 - ~~Topic tag on each learning task (free-text topic box, optional)~~
 - ~~25-minute focus timer with pause/reset (▶ on each learning task)~~
+- ~~Adjustable focus length: any 1–180 minutes (− / + or type it), remembered in the browser~~
 - ~~"What did you learn?" prompt when the timer ends or the task is done~~
 - ~~Brain page: notes grouped by topic, newest first~~
 
