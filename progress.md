@@ -7,7 +7,7 @@ Completed items are ~~crossed out~~.
 1. ~~Flask API + Task model + CRUD~~ (branch `step-1-flask-api`)
 2. ~~React setup with one working panel~~ (branch `step-2-react-daily`)
 3. ~~Second panel (Learning) + topic tags~~ + your UI design applied (branch `step-3-learning-panel`)
-4. Mascot + moods
+4. ~~Mascot + moods~~ (branch `step-4-mascot`)
 5. Spin the wheel
 6. Focus timer + Brain page
 7. Dark mode + polish
@@ -47,13 +47,14 @@ Completed items are ~~crossed out~~.
 ### Layout
 - ~~Two panels side by side on desktop, tabs on mobile~~
 - ~~Sidebar (top bar on mobile) with Home / Settings / About~~
-- Mascot at the top, shared across both panels (step 4)
+- ~~Mascot at the top, shared across both panels~~
 
 ### Mascot Mood (black cat with scarf)
-- Sleepy when nothing is done
-- Happy when some are done
-- Celebrating + confetti when all are done
-- Large mascot with a friendly message when the list is empty
+- ~~Sleepy when nothing is done~~
+- ~~Happy when some are done~~
+- ~~Celebrating + confetti when all are done~~
+- ~~Large mascot with a friendly message when the list is empty~~
+- ~~Speech bubble, bounce/tilt, wagging tail and scarf (Framer Motion)~~
 
 ### Daily Panel: Spin the Wheel
 - Spin button shows a wheel of active daily tasks

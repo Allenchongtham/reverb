@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createTask, deleteTask, getTasks, updateTask } from './api'
 import DailyPanel from './components/DailyPanel'
 import LearningPanel from './components/LearningPanel'
+import Mascot from './components/Mascot'
 import ProgressCard from './components/ProgressCard'
 import Sidebar from './components/Sidebar'
 import About from './pages/About'
@@ -30,6 +31,7 @@ export default function App() {
   // several parts need them: both panels, the progress card, and later the mascot.
   // This is called "lifting state up".
   const [tasks, setTasks] = useState([])
+  const [ready, setReady] = useState(false) // true once tasks have loaded
   const [error, setError] = useState('')
   const [page, setPage] = useState('home') // 'home' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
@@ -38,7 +40,10 @@ export default function App() {
   // Load every task once when the app starts
   useEffect(() => {
     getTasks()
-      .then(setTasks)
+      .then((loaded) => {
+        setTasks(loaded)
+        setReady(true)
+      })
       .catch(() => setError("Couldn't reach the server. Is Flask running?"))
   }, [])
 
@@ -130,8 +135,11 @@ export default function App() {
                 </button>
               </div>
 
+              {/* The cat sits on top of the panels and reacts to today's progress */}
+              <Mascot tasks={tasks} ready={ready} />
+
               {/* Two panels: side by side on large screens, one at a time on phones */}
-              <div className="mt-2 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                 <div className={`${mobileTab === 'daily' ? 'block' : 'hidden'} lg:block`}>
                   <DailyPanel tasks={dailyTasks} {...handlers} />
                 </div>
