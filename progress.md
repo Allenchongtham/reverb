@@ -62,7 +62,7 @@ Completed items are ~~crossed out~~.
 - Mascot announces it in a speech bubble
 
 ### Learning Panel: Focus Timer + Teach the Mascot
-- ~~Topic tag on each learning task (Git, Python, Linux, Flask, React)~~
+- ~~Topic tag on each learning task (free-text topic box, optional)~~
 - 25-minute focus timer with pause/reset
 - "What did you learn?" prompt when the timer ends or the task is done
 - Brain page: notes grouped by topic, newest first

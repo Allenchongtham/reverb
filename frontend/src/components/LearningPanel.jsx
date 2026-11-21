@@ -1,20 +1,19 @@
 import { Box, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { TOPIC_NAMES } from '../topics'
 import TaskList from './TaskList'
 
 // The dark indigo "Learning" card. Same as Daily, plus a topic tag on each task.
 export default function LearningPanel({ tasks, onAdd, onChange, onDelete }) {
   const [newTitle, setNewTitle] = useState('')
-  const [topic, setTopic] = useState(TOPIC_NAMES[0])
+  const [topic, setTopic] = useState('') // any text, e.g. "Python" (optional)
   const [filter, setFilter] = useState('all')
 
   async function handleAdd(event) {
     event.preventDefault()
     const title = newTitle.trim()
     if (!title) return
-    const ok = await onAdd({ title, panel: 'learning', topic })
-    if (ok) setNewTitle('') // keep the chosen topic for the next task
+    const ok = await onAdd({ title, panel: 'learning', topic: topic.trim() })
+    if (ok) setNewTitle('') // keep the topic, handy when adding several for one topic
   }
 
   return (
@@ -40,7 +39,7 @@ export default function LearningPanel({ tasks, onAdd, onChange, onDelete }) {
         onDelete={onDelete}
       />
 
-      {/* Add-task input with a topic dropdown */}
+      {/* Add-task input with a small topic text box */}
       <form
         onSubmit={handleAdd}
         className="flex items-center gap-2 rounded-full border border-[#352C61] bg-[#151126] py-1.5 pr-1.5 pl-4 focus-within:border-[#8B5CF6]"
@@ -52,18 +51,14 @@ export default function LearningPanel({ tasks, onAdd, onChange, onDelete }) {
           placeholder="Add a learning task..."
           className="min-w-0 flex-1 bg-transparent text-sm font-bold text-white placeholder-[#766DA6] outline-none"
         />
-        <select
+        <input
           value={topic}
           onChange={(event) => setTopic(event.target.value)}
+          placeholder="Topic"
           aria-label="Topic"
-          className="cursor-pointer rounded-full border border-[#3E3373] bg-[#261F47] px-2.5 py-1 text-xs font-extrabold text-[#C4B5FD] outline-none"
-        >
-          {TOPIC_NAMES.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
+          maxLength={50}
+          className="w-20 shrink-0 rounded-full border border-[#3E3373] bg-[#261F47] px-3 py-1 text-xs font-extrabold text-[#C4B5FD] placeholder-[#7F74B8] outline-none focus:border-[#8B5CF6] sm:w-24"
+        />
         <button
           type="submit"
           aria-label="Add learning task"

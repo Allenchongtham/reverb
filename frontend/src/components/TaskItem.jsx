@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { Check, Edit3, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { DEFAULT_BADGE, TOPICS } from '../topics'
+import { topicBadge } from '../topics'
 
 // The Daily panel is a light card and the Learning panel is a dark card,
 // so a task row has two color "variants". Everything else is shared.
@@ -95,9 +95,7 @@ export default function TaskItem({ task, variant, onToggle, onRename, onDelete }
             </span>
             {task.topic && (
               <span
-                className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
-                  TOPICS[task.topic] || DEFAULT_BADGE
-                }`}
+                className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${topicBadge(task.topic)}`}
               >
                 {task.topic}
               </span>
