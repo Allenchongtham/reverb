@@ -33,6 +33,7 @@ It's built as a full-stack web app: a **Flask + SQLite** backend that serves a J
 - **Repeating tasks:** repeat every day, on weekdays, on weekends, or on any chosen days (for example Mon / Wed / Fri). A finished repeating task comes back unticked on its next repeat day.
 - **Subtasks:** break a task into checklist steps, with a "2/4" progress badge.
 - **Due dates:** tasks can be planned for a day. Missed ones get a red "Overdue" badge.
+- **Snooze / reschedule:** move a task to tomorrow, this weekend, next week or any date. It leaves today's list and comes back on that day.
 
 **Daily list**
 - **Spin Wheel:** a wheel of your unfinished daily tasks that picks one at random when you can't decide what to do next. The chosen task is highlighted, and the cat announces it.
@@ -155,7 +156,8 @@ reverb/
 │       ├── storage.js          # safe localStorage helpers
 │       ├── topics.js           # topic name -> badge color
 │       ├── repeat.js           # repeating-task labels ("Mon, Wed, Fri", "Back tomorrow")
-│       ├── dates.js            # date helpers ("Today", "Tomorrow", future/overdue checks)
+│       ├── dates.js            # date helpers ("Today", "Tomorrow", next weekend, future/overdue checks)
+│       ├── useRevealOnOpen.js  # scrolls a just-opened panel into view
 │       ├── components/
 │       │   ├── Sidebar.jsx         # navigation + sun/moon theme switch
 │       │   ├── SkyBackdrop.jsx     # animated night/day sky
@@ -166,6 +168,7 @@ reverb/
 │       │   ├── TaskItem.jsx        # one task row: checkbox, badges, actions
 │       │   ├── SubtaskList.jsx     # checklist steps under a task
 │       │   ├── RepeatPicker.jsx    # repeat-day chooser under a task
+│       │   ├── SnoozePicker.jsx    # "move to" chooser under a task
 │       │   ├── SpinWheel.jsx       # the wheel and its result card
 │       │   ├── FocusTimer.jsx      # ring timer + minutes picker
 │       │   ├── TeachModal.jsx      # "What did you learn?" pop-up
@@ -215,6 +218,10 @@ Based on **today's** tasks only: unfinished current tasks plus tasks finished to
 | none done | `sleepy` |
 
 Confetti fires only when the mood *changes* to celebrating, not on page load.
+
+### Snoozing
+
+Snoozing is built on due dates: it simply sets a task's `due_date` to a later day with `PATCH /api/tasks/<id>`, and the future-task rule above takes care of the rest. The quick choices come from `addDays()`, `nextWeekend()` and `nextMonday()` in `dates.js`. When a repeating task that was snoozed is marked done, the backend clears its `due_date`, so it goes back to its usual repeat days instead of showing "Overdue" later.
 
 ### Repeating tasks
 
@@ -339,14 +346,15 @@ All of these return the **whole parent task**.
 | + | `feature-recurring-tasks` | Repeating tasks |
 | + | `feature-subtasks` | Subtasks / checklists |
 | + | `feature-calendar` | Due dates and the mini calendar |
+| + | `feature-snooze` | Snooze / reschedule |
 
-Each branch builds on the one before it, so `feature-calendar` contains everything.
+Each branch builds on the one before it, so `feature-snooze` contains everything.
 
 ---
 
 ## Project status and next steps
 
-All planned features (steps 1–7 plus the three extras) are complete and working locally.
+All planned features (steps 1–7 plus the extras: repeating tasks, subtasks, calendar and snooze) are complete and working locally.
 
 **Not done yet: step 8, deploy.** The open question is how family members will use it on their phones (iOS and Android) without the app stores. Two options are being weighed:
 

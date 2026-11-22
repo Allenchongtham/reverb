@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarDays, Check, Edit3, ListChecks, Play, Repeat, Trash2 } from 'lucide-react'
+import { AlarmClock, CalendarDays, Check, Edit3, ListChecks, Play, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { dayName, todayISO } from '../dates'
 import { nextRepeatLabel, repeatLabel } from '../repeat'
 import { topicBadge } from '../topics'
 import RepeatPicker from './RepeatPicker'
+import SnoozePicker from './SnoozePicker'
 import SubtaskList from './SubtaskList'
 
 // The Daily panel uses warm "dp-" colors with amber accents and the Learning
@@ -48,12 +49,14 @@ const STYLES = {
 // `onFocus` (optional, Learning panel only): shows a ▶ button that starts the focus timer.
 // `onRepeat(id, days)`: sets which weekdays the task repeats on ([] = never).
 // `onSubtask`: { add, update, remove } for the task's checklist steps.
-export default function TaskItem({ task, variant, highlighted, onToggle, onRename, onDelete, onFocus, onRepeat, onSubtask }) {
+// `onSnooze(task, date)`: moves the task to a later day (null = remove its date).
+export default function TaskItem({ task, variant, highlighted, onToggle, onRename, onDelete, onFocus, onRepeat, onSubtask, onSnooze }) {
   // "State" is data a component remembers between renders.
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(task.title)
   const [showRepeat, setShowRepeat] = useState(false) // repeat picker open?
   const [showSteps, setShowSteps] = useState(false) // checklist open?
+  const [showSnooze, setShowSnooze] = useState(false) // "move to" picker open?
   const s = STYLES[variant]
   const repeats = task.repeat_days.length > 0
   const stepsDone = task.subtasks.filter((step) => step.done).length
@@ -197,6 +200,20 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
             >
               <ListChecks className="size-3.5" />
             </button>
+            {/* Snooze: only for unfinished tasks (a finished one has nothing left to postpone) */}
+            {!task.done && (
+              <button
+                onClick={() => setShowSnooze((open) => !open)}
+                title="Snooze / reschedule"
+                aria-label={`Snooze "${task.title}"`}
+                aria-expanded={showSnooze}
+                className={`cursor-pointer rounded-lg p-1 transition-opacity ${s.editButton} ${
+                  showSnooze ? 'opacity-100' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100'
+                }`}
+              >
+                <AlarmClock className="size-3.5" />
+              </button>
+            )}
             <button
               onClick={() => setShowRepeat((open) => !open)}
               title="Repeat"
@@ -228,6 +245,20 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
 
       <AnimatePresence>
         {showSteps && <SubtaskList task={task} styles={s} onSubtask={onSubtask} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showSnooze && !task.done && (
+          <SnoozePicker
+            task={task}
+            styles={{ on: s.dayOn, off: s.dayOff }}
+            onSnooze={(date) => {
+              setShowSnooze(false)
+              onSnooze(task, date)
+            }}
+            onClose={() => setShowSnooze(false)}
+          />
+        )}
       </AnimatePresence>
 
       <AnimatePresence>

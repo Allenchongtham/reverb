@@ -5,7 +5,7 @@ import TaskList from './TaskList'
 
 // The dark indigo "Learning" card. Same as Daily, plus a topic tag on each
 // task and the 25-minute focus timer. `timer` comes from useFocusTimer in App.
-export default function LearningPanel({ tasks, timer, onAdd, onChange, onDelete, onSubtask }) {
+export default function LearningPanel({ tasks, timer, onAdd, onChange, onDelete, onSubtask, onSnooze }) {
   const [newTitle, setNewTitle] = useState('')
   const [topic, setTopic] = useState('') // any text, e.g. "Python" (optional)
   const [filter, setFilter] = useState('all')
@@ -44,6 +44,7 @@ export default function LearningPanel({ tasks, timer, onAdd, onChange, onDelete,
         onChange={onChange}
         onDelete={onDelete}
         onSubtask={onSubtask}
+        onSnooze={onSnooze}
       />
 
       {/* Add-task input with a small topic text box */}

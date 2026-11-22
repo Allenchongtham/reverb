@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Plus, X } from 'lucide-react'
 import { useState } from 'react'
+import useRevealOnOpen from '../useRevealOnOpen'
 
 // The checklist that opens under a task: its smaller steps, each with a
 // checkbox and a remove button, plus a box to add another step.
@@ -8,6 +9,7 @@ import { useState } from 'react'
 // update(subtaskId, changes) and remove(subtaskId).
 // `styles`: the panel's colors, so Daily looks amber and Learning violet.
 export default function SubtaskList({ task, styles, onSubtask }) {
+  const reveal = useRevealOnOpen()
   const [newStep, setNewStep] = useState('')
 
   function handleAdd(event) {
@@ -24,6 +26,7 @@ export default function SubtaskList({ task, styles, onSubtask }) {
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: 'auto', opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
+      {...reveal} // scrolls the panel into view once it has opened
       className="overflow-hidden"
     >
       <div className="mt-2.5 border-t border-white/10 pt-2.5 light:border-black/10">

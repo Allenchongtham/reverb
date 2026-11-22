@@ -195,6 +195,10 @@ def update_task(task_id):
         task.done = bool(data["done"])
         # Remember when it was finished (used later for "today's progress").
         task.completed_at = utc_now() if task.done else None
+        # A snoozed repeating task was only moved for that one time:
+        # once it's done, drop the date so it follows its repeat days again.
+        if task.done and task.repeat_days:
+            task.due_date = None
 
     db.session.commit()
     return jsonify(task.to_dict())

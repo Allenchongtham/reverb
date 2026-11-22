@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { DAY_NAMES, EVERY_DAY, WEEKDAYS, WEEKENDS, sameDays } from '../repeat'
+import useRevealOnOpen from '../useRevealOnOpen'
 
 // Quick choices shown above the day buttons
 const PRESETS = [
@@ -12,6 +13,7 @@ const PRESETS = [
 // straight away. `days`: the current repeat days ([] = doesn't repeat).
 // `styles`: the panel's colors ({ on, off }) so Daily looks amber and Learning violet.
 export default function RepeatPicker({ days, styles, onChange, onClose }) {
+  const reveal = useRevealOnOpen()
   // Click a day to add it or take it away
   function toggleDay(day) {
     onChange(days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort())
@@ -25,6 +27,7 @@ export default function RepeatPicker({ days, styles, onChange, onClose }) {
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: 'auto', opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
+      {...reveal} // scrolls the panel into view once it has opened
       className="overflow-hidden"
     >
       <div className="mt-2.5 space-y-2 border-t border-white/10 pt-2.5 light:border-black/10">

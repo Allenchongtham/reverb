@@ -9,7 +9,7 @@ import TaskList from './TaskList'
 // shows them and asks App to add/change/delete.
 // `pickedTask` / `onPick`: the task the Spin Wheel chose (also stored in App,
 // because the mascot announces it).
-export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange, onDelete, onSubtask }) {
+export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange, onDelete, onSubtask, onSnooze }) {
   const [newTitle, setNewTitle] = useState('')
   const [filter, setFilter] = useState('all')
   const [showWheel, setShowWheel] = useState(false)
@@ -67,6 +67,7 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
         onChange={onChange}
         onDelete={onDelete}
         onSubtask={onSubtask}
+        onSnooze={onSnooze}
       />
 
       {/* Add-task pill input */}

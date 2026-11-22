@@ -24,7 +24,7 @@ import About from './pages/About'
 import Brain from './pages/Brain'
 import Settings from './pages/Settings'
 import { loadText, saveText } from './storage'
-import { isFutureTask } from './dates'
+import { dayName, isFutureTask } from './dates'
 import useFocusTimer from './useFocusTimer'
 
 // How long the cat shows a short message like "Saved to your Brain!" (ms)
@@ -105,8 +105,10 @@ export default function App() {
         if (timer.task?.id === id) timer.stop()
         setTeachTask(updated)
       }
+      return true
     } catch (err) {
       setError(err.message)
+      return false
     }
   }
 
@@ -124,6 +126,16 @@ export default function App() {
     add: (taskId, title) => handleSubtask(() => addSubtask(taskId, title)),
     update: (id, changes) => handleSubtask(() => updateSubtask(id, changes)),
     remove: (id) => handleSubtask(() => deleteSubtask(id)),
+  }
+
+  // Snooze: move a task to a later day (or remove its date when `date` is null).
+  // A future task leaves today's list, so the cat says where it went.
+  async function handleSnooze(task, date) {
+    const ok = await handleChange(task.id, { due_date: date })
+    if (!ok || !date) return
+    if (timer.task?.id === task.id) timer.stop() // stop focusing on a task that's been moved
+    if (pickedId === task.id) setPickedId(null) // and forget it as the wheel's pick
+    setFlash(`Moved "${task.title}" to ${dayName(date) === 'Tomorrow' ? 'tomorrow' : dayName(date)}`)
   }
 
   async function handleDelete(id) {
@@ -185,7 +197,7 @@ export default function App() {
   const countDone = (list) => list.filter((t) => t.done).length
 
   // Both panels get the same handlers
-  const handlers = { onAdd: handleAdd, onChange: handleChange, onDelete: handleDelete, onSubtask: subtaskHandlers }
+  const handlers = { onAdd: handleAdd, onChange: handleChange, onDelete: handleDelete, onSubtask: subtaskHandlers, onSnooze: handleSnooze }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">

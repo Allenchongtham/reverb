@@ -46,3 +46,26 @@ export function dayName(text) {
 export function isFutureTask(task) {
   return Boolean(task.due_date) && task.due_date > todayISO()
 }
+
+// ---- For snoozing (moving a task to a later day) ----
+
+// "2026-11-24" plus a number of days -> "2026-11-27"
+export function addDays(text, days) {
+  const date = parseISODate(text)
+  date.setDate(date.getDate() + days)
+  return toISODate(date)
+}
+
+// The coming Saturday. If today is already the weekend, next week's Saturday.
+export function nextWeekend() {
+  const today = todayISO()
+  const weekday = weekdayOfISO(today) // Saturday = 5, Sunday = 6
+  const daysToSaturday = (5 - weekday + 7) % 7 || 7 // never 0 (today)
+  return addDays(today, daysToSaturday)
+}
+
+// Next Monday (always at least one day away)
+export function nextMonday() {
+  const today = todayISO()
+  return addDays(today, 7 - weekdayOfISO(today))
+}

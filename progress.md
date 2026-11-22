@@ -98,3 +98,12 @@ Completed items are ~~crossed out~~. For a full description of every feature, se
    - ~~Plan new Daily or Learning tasks for any day from today on~~
    - ~~Future tasks wait in the calendar and join the lists on their day; "Overdue" badge for missed ones~~
    - ~~Backend: `due_date` column (added to existing databases automatically)~~
+
+### New features (round 3)
+1. ~~Snooze / reschedule~~ (branch `feature-snooze`)
+   - ~~Move a task to tomorrow, this weekend, next week, or any date you pick~~
+   - ~~The task leaves today's list, waits in the calendar, and comes back on that day~~
+   - ~~"Remove date" for overdue or dated tasks~~
+   - ~~The cat confirms where the task went; the timer and Spin Wheel pick let go of it~~
+   - ~~A snoozed repeating task goes back to its normal schedule once finished~~
+   - ~~Checklist / repeat / snooze panels scroll into view when opened~~

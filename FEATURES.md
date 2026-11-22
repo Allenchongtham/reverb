@@ -61,7 +61,7 @@ Both lists work the same way.
 - **Deleting a task.** Click the trash can button. Tasks slide out of the list as they're removed.
 - **Filtering the list.** The three pills above each list let you see **All** tasks, only the **Active** (unfinished) ones, or only the **Done** ones.
 
-On a computer, the checklist, repeat, pencil and trash buttons stay hidden until you hover over a task, which keeps the list tidy. On a phone they're always visible, because phones can't hover.
+On a computer, the checklist, snooze, repeat, pencil and trash buttons stay hidden until you hover over a task, which keeps the list tidy. On a phone they're always visible, because phones can't hover.
 
 Everything is saved the moment you do it, so refreshing the page or closing the browser won't lose anything. reverb also notes the time you finish each task. The cat uses this to tell what you got done *today*.
 
@@ -85,6 +85,28 @@ Big tasks are easier to start when you split them into small steps. Every task, 
 **Seeing your progress.** Once a task has steps, a small badge under its title shows how many are done, such as **2/4**. When every step is ticked, the badge lights up in the list's accent color. Clicking the badge opens or closes the checklist.
 
 Finishing every step doesn't tick off the task for you: you stay in charge of saying when the whole task is done. Deleting a task deletes its steps as well. If the task repeats, its steps are unticked again when it comes back, so the checklist starts fresh each time.
+
+### Snoozing a task to another day
+
+Plans change. Instead of deleting a task or leaving it overdue, you can move it to a more realistic day.
+
+1. Click the snooze button on the task (a small alarm clock). A panel opens underneath it.
+2. Choose where to move it:
+   - **Tomorrow**
+   - **This weekend**, meaning the coming Saturday (or next Saturday if it's already the weekend)
+   - **Next week**, meaning next Monday
+   - **Pick a date** to choose any future day from your browser's own date picker
+
+   Each choice shows the actual date next to it, such as "Tomorrow · Mon, Nov 23". If two choices would land on the same day (on a Sunday, "next week" is also "tomorrow"), only one is shown.
+
+The task then leaves today's list, and the cat confirms where it went, for example *"Moved "Call mom" to tomorrow"*. Until then it waits in the calendar, and on that day it comes back to its list with a "Today" badge.
+
+If the task already has a date, for example an overdue one, the panel also offers **Remove date**. That keeps the task in your list but clears its date and the red "Overdue" badge. **Cancel** closes the panel without changing anything.
+
+A few things happen automatically:
+- Finished tasks have no snooze button, since there's nothing left to postpone.
+- If you snooze the task you're focusing on, the focus timer stops. If you snooze the Spin Wheel's pick, the wheel forgets it.
+- Snoozing a repeating task only moves that one time. Once you finish it, it goes back to its usual repeat days.
 
 ### Repeating tasks
 
@@ -237,6 +259,8 @@ Under the summary cards is a small calendar for planning ahead. Its header tells
 - repeating tasks that fall on that day of the week, shown with the repeat arrows and a dashed outline. These are changed from their own list, not from the calendar.
 
 **Planning a task.** When you've picked today or a day in the future, a **"Plan a task..."** box appears at the bottom. Type the task, choose **Daily** or **Learning** with the small switch, and press Enter or the + button. You can't plan tasks for days that have already passed.
+
+**Moving plans.** Tasks you snooze from your lists show up in the calendar on their new day, just like tasks you planned there.
 
 **When a planned day arrives.** Tasks planned for a future day wait quietly in the calendar, so next week's plans don't crowd today's lists or make the cat think you're behind. When their day comes, they appear in their list automatically with a small date badge saying "Today". If a planned day passes and the task still isn't done, it stays in your list with a red **"Overdue"** badge showing the day it was planned for, such as "Overdue · Yesterday".
 
