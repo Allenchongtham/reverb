@@ -86,7 +86,7 @@ export default function FocusTimer({ timer, activeTasks }) {
           {task
             ? `Focusing: ${task.title}`
             : activeTasks.length > 0
-              ? 'Press ▶ to start, or ▶ on a task'
+              ? 'Press play to start, or pick a task below'
               : 'Add a learning task to focus'}
         </p>
       </div>

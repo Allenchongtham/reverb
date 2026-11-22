@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { X } from 'lucide-react'
+import { Lightbulb, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 // Alternating amber colors for the wheel slices
@@ -96,7 +96,7 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
 
         {tasks.length === 0 ? (
           <div className="py-6 text-center text-wh-ink">
-            <p className="text-sm font-extrabold">All daily tasks are done! 🌱</p>
+            <p className="text-sm font-extrabold">All daily tasks are done!</p>
             <p className="mt-0.5 text-xs opacity-75">Add a new daily task to spin again.</p>
           </div>
         ) : (
@@ -151,7 +151,9 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
 
             {/* Result card */}
             <div className="w-full flex-1 rounded-2xl border border-wh-card-border bg-wh-card p-3.5 shadow-sm">
-              <p className="mb-2 text-xs font-extrabold text-wh-title">💡 Do this one!</p>
+              <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-wh-title">
+                <Lightbulb className="size-3.5" /> Do this one!
+              </p>
               {pickedTask && !isSpinning ? (
                 <div className="rounded-xl border border-amber/60 bg-wh-picked p-2.5 text-xs font-extrabold text-wh-picked-ink sm:text-sm">
                   {pickedTask.title}

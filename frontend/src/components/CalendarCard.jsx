@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Plus, Repeat, Trash2 } from 'lucide-react'
+import { CalendarDays, Check, Plus, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { dayName, isFutureTask, toISODate, todayISO, weekdayOfISO } from '../dates'
-
-const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] // weeks start on Monday
+import { dayName, isFutureTask, todayISO, weekdayOfISO } from '../dates'
+import MonthGrid from './MonthGrid'
 
 // Everything happening on one day ("2026-11-24"):
 // tasks planned for that date, plus repeating tasks whose weekday it is
@@ -21,27 +20,10 @@ function tasksOn(day, tasks) {
 export default function CalendarCard({ tasks, onAdd, onChange, onDelete }) {
   const today = todayISO()
   const [selected, setSelected] = useState(today) // the clicked day
-  // The month being shown, as its first day
-  const [month, setMonth] = useState(() => {
-    const now = new Date()
-    return new Date(now.getFullYear(), now.getMonth(), 1)
-  })
 
-  // Build the grid: empty cells until the 1st lands on its weekday, then 1, 2, 3...
-  const year = month.getFullYear()
-  const monthIndex = month.getMonth()
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate() // day 0 of next month = last day of this one
-  const blanks = (month.getDay() + 6) % 7 // how many cells before the 1st (Monday = 0)
-  const days = Array.from({ length: daysInMonth }, (_, i) => toISODate(new Date(year, monthIndex, i + 1)))
-
-  function changeMonth(step) {
-    setMonth(new Date(year, monthIndex + step, 1))
-  }
-
-  function goToToday() {
-    const now = new Date()
-    setMonth(new Date(now.getFullYear(), now.getMonth(), 1))
-    setSelected(today)
+  function countOn(day) {
+    const { planned, repeating } = tasksOn(day, tasks)
+    return planned.length + repeating.length
   }
 
   const plannedAhead = tasks.filter((t) => isFutureTask(t) && !t.done).length
@@ -62,73 +44,31 @@ export default function CalendarCard({ tasks, onAdd, onChange, onDelete }) {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,320px)_1fr]">
-        {/* ---------- Month grid ---------- */}
-        <div>
-          <div className="mb-3 flex items-center justify-between">
-            <button
-              onClick={() => changeMonth(-1)}
-              aria-label="Previous month"
-              className="cursor-pointer rounded-full p-1.5 text-muted transition-colors hover:bg-chip hover:text-ink"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <button
-              onClick={goToToday}
-              title="Back to today"
-              className="cursor-pointer rounded-full px-3 py-1 text-sm font-extrabold transition-colors hover:bg-chip"
-            >
-              {month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
-            </button>
-            <button
-              onClick={() => changeMonth(1)}
-              aria-label="Next month"
-              className="cursor-pointer rounded-full p-1.5 text-muted transition-colors hover:bg-chip hover:text-ink"
-            >
-              <ChevronRight className="size-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-7 gap-1 text-center">
-            {WEEKDAY_LETTERS.map((letter, i) => (
-              <span key={i} className="pb-1 text-[11px] font-extrabold text-faint">
-                {letter}
-              </span>
-            ))}
-
-            {Array.from({ length: blanks }, (_, i) => (
-              <span key={`blank-${i}`} />
-            ))}
-
-            {days.map((day) => {
-              const { planned, repeating } = tasksOn(day, tasks)
-              const all = [...planned, ...repeating]
-              const hasDaily = all.some((t) => t.panel === 'daily')
-              const hasLearning = all.some((t) => t.panel === 'learning')
-              const isSelected = day === selected
-              const isToday = day === today
-              return (
-                <button
-                  key={day}
-                  onClick={() => setSelected(day)}
-                  aria-label={`${dayName(day)}${all.length ? `, ${all.length} task${all.length === 1 ? '' : 's'}` : ''}`}
-                  aria-pressed={isSelected}
-                  className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl text-xs font-bold transition-colors ${
-                    isSelected
-                      ? 'bg-violet text-white shadow-md shadow-violet/30'
-                      : `hover:bg-chip ${day < today ? 'text-faint' : 'text-ink'} ${isToday ? 'ring-2 ring-violet/60 ring-inset' : ''}`
-                  }`}
-                >
-                  {Number(day.slice(8))}
-                  {/* Dots for busy days */}
-                  <span className="mt-0.5 flex h-1.5 gap-0.5">
-                    {hasDaily && <span className={`size-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-amber'}`} />}
-                    {hasLearning && <span className={`size-1.5 rounded-full ${isSelected ? 'bg-white/70' : 'bg-violet'}`} />}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        {/* ---------- Month grid (shared with the snooze picker) ---------- */}
+        <MonthGrid
+          selected={selected}
+          onSelect={setSelected}
+          onTitleClick={() => setSelected(today)}
+          describe={(day) => {
+            const count = countOn(day)
+            return count ? `${count} task${count === 1 ? '' : 's'}` : ''
+          }}
+          renderDots={(day, isSelected) => {
+            // Dots for busy days: amber = Daily task, violet = Learning task
+            const { planned, repeating } = tasksOn(day, tasks)
+            const all = [...planned, ...repeating]
+            return (
+              <>
+                {all.some((t) => t.panel === 'daily') && (
+                  <span className={`size-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-amber'}`} />
+                )}
+                {all.some((t) => t.panel === 'learning') && (
+                  <span className={`size-1.5 rounded-full ${isSelected ? 'bg-white/70' : 'bg-violet'}`} />
+                )}
+              </>
+            )
+          }}
+        />
 
         {/* ---------- The chosen day ---------- */}
         {/* key: switching days gives a fresh panel (and an empty "plan" box) */}

@@ -95,7 +95,7 @@ Plans change. Instead of deleting a task or leaving it overdue, you can move it 
    - **Tomorrow**
    - **This weekend**, meaning the coming Saturday (or next Saturday if it's already the weekend)
    - **Next week**, meaning next Monday
-   - **Pick a date** to choose any future day from your browser's own date picker
+   - **Pick a date** to choose any future day from a small month calendar that opens underneath, styled like the rest of reverb. Today and past days are greyed out.
 
    Each choice shows the actual date next to it, such as "Tomorrow · Mon, Nov 23". If two choices would land on the same day (on a Sunday, "next week" is also "tomorrow"), only one is shown.
 
@@ -139,10 +139,10 @@ Some days the hardest part is deciding what to do first. The **Spin Wheel** butt
 
 1. Press **Spin Wheel**. A golden wheel opens with one slice for each unfinished daily task. With only a few tasks the labels are big and easy to read; with more tasks the text shrinks to fit. Very long titles are shortened with "…".
 2. Press **Spin** in the middle of the wheel. It spins for about three seconds and gradually slows down until the pointer lands on a task at random.
-3. The chosen task appears in a **"Do this one!"** card next to the wheel. The cat also announces it in its speech bubble, for example *"Do this one! 👉 Buy groceries"*.
+3. The chosen task appears in a **"Do this one!"** card next to the wheel. The cat also announces it in its speech bubble, for example *"Do this one: Buy groceries"*.
 4. The chosen task is highlighted in amber in your list until you finish it, so you don't lose track of it.
 
-If every daily task is already done, the wheel tells you so (*"All daily tasks are done! 🌱"*) and asks you to add a new task before spinning again. You can close the wheel with the ✕ in its corner or by pressing the Spin Wheel button again.
+If every daily task is already done, the wheel tells you so (*"All daily tasks are done!"*) and asks you to add a new task before spinning again. You can close the wheel with the ✕ in its corner or by pressing the Spin Wheel button again.
 
 ---
 
@@ -163,14 +163,14 @@ After you add a task, the topic box keeps what you typed, which saves time when 
 At the top of the Learning list is a round focus timer for distraction-free study sessions.
 
 **Starting a session.** You can start one in two ways:
-- press the small **▶** button on any unfinished learning task, or
-- press the big **▶** button inside the ring, which starts on the first unfinished learning task in your list.
+- press the small **play** button on any unfinished learning task, or
+- press the big **play** button inside the ring, which starts on the first unfinished learning task in your list.
 
 **While a session is running:**
 - the violet ring slowly fills up, and the time left counts down in the middle (for example, `24:58`)
 - the topic you're studying is shown under the time
 - the task you're working on is highlighted in the list
-- the cat shows its support: *"Focusing on Git rebase 🎧"*
+- the cat shows its support: *"Focusing on Git rebase"*
 
 **Pausing and resetting.** The big button pauses the session and resumes it from where you left off. The ↺ button resets the clock back to the full length.
 
@@ -198,7 +198,7 @@ A small window pops up asking **"What did you learn?"** whenever:
 - a focus session runs out, or
 - you tick off a learning task.
 
-Write a single line about what you learned, up to 300 characters, and press **Save Note**. The cat thanks you with a message like *"Saved to your Python Brain shelf! 🧠✨"*.
+Write a single line about what you learned, up to 300 characters, and press **Save Note**. The cat thanks you with a message like *"Saved to your Python Brain shelf!"*.
 
 If you'd rather not write anything this time, press **Skip**, the ✕, or anywhere outside the window, and nothing is saved.
 
@@ -222,16 +222,16 @@ The black cat with green eyes and a red scarf lies on top of your lists and reac
 
 | Mood | When it happens | What the cat does |
 |---|---|---|
-| **Relaxed** | You have no tasks for today at all | It sits larger in the middle of the screen with happy eyes and says *"All done! Go touch grass 🌱"* |
-| **Sleepy** | You have tasks, but haven't finished any yet today | It dozes with sleepy eyes and says *"Dream big, study well 🌱"* |
-| **Happy** | You've finished some of today's tasks | Its eyes are open, it bounces a little, and it keeps score, for example *"Nice rhythm! 2 of 5 done ✨"* |
-| **Celebrating** | You've finished every task for today | It hops with joy and a burst of **confetti** fills the screen 🎉 |
+| **Relaxed** | You have no tasks for today at all | It sits larger in the middle of the screen with happy eyes and says *"All done! Go touch grass."* |
+| **Sleepy** | You have tasks, but haven't finished any yet today | It dozes with sleepy eyes and says *"Dream big, study well."* |
+| **Happy** | You've finished some of today's tasks | Its eyes are open, it bounces a little, and it keeps score, for example *"Nice rhythm! 2 of 5 done"* |
+| **Celebrating** | You've finished every task for today | It hops with joy and a burst of **confetti** fills the screen |
 
 The confetti only appears at the moment you finish your last task, not every time you open the app.
 
 The cat is always a little alive: its tail wags and its scarf flutters in the breeze.
 
-**Tap the cat** and its eyes pop wide open with a surprised "!" as it hops up. If it was dozing, it says *"Huh?! I'm awake! 👀"*; otherwise it giggles *"Hehe, that tickles! 😺"*.
+**Tap the cat** and its eyes pop wide open with a surprised "!" as it hops up. If it was dozing, it says *"Huh?! I'm awake!"*; otherwise it giggles *"Hehe, that tickles!"*.
 
 **What the cat says.** The speech bubble shows the most important thing at the moment, in this order:
 1. its reaction when you tap it

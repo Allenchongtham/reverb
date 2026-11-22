@@ -68,7 +68,7 @@ Completed items are ~~crossed out~~. For a full description of every feature, se
 
 ### Learning Panel: Focus Timer + Teach the Mascot
 - ~~Topic tag on each learning task (free-text topic box, optional)~~
-- ~~25-minute focus timer with pause/reset (▶ on each learning task)~~
+- ~~25-minute focus timer with pause/reset (play button on each learning task)~~
 - ~~Adjustable focus length: any 1–180 minutes (− / + or type it), remembered in the browser~~
 - ~~"What did you learn?" prompt when the timer ends or the task is done~~
 - ~~Brain page: notes grouped by topic, newest first~~
@@ -107,3 +107,7 @@ Completed items are ~~crossed out~~. For a full description of every feature, se
    - ~~The cat confirms where the task went; the timer and Spin Wheel pick let go of it~~
    - ~~A snoozed repeating task goes back to its normal schedule once finished~~
    - ~~Checklist / repeat / snooze panels scroll into view when opened~~
+2. ~~Polish: themed date picker + no emojis~~ (branch `polish-date-picker-no-emoji`)
+   - ~~"Pick a date" uses reverb's own month grid (matches light/dark and each list's colors) instead of the browser's picker~~
+   - ~~Month grid shared with the Calendar card (`MonthGrid.jsx`)~~
+   - ~~Emojis removed from the interface; lucide icons where one was needed (Spin Wheel, "Do this one!")~~

@@ -1,13 +1,19 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CalendarDays } from 'lucide-react'
+import { useState } from 'react'
 import { addDays, formatDay, nextMonday, nextWeekend, todayISO } from '../dates'
 import useRevealOnOpen from '../useRevealOnOpen'
+import MonthGrid from './MonthGrid'
 
 // Opens under a task to move it to a later day ("snooze" it). The task then
 // leaves today's list, waits in the calendar, and comes back on that day.
 // `onSnooze(date)`: date is "YYYY-MM-DD", or null to remove a planned date.
 // `styles`: the panel's colors ({ on, off }) so Daily looks amber and Learning violet.
-export default function SnoozePicker({ task, styles, onSnooze, onClose }) {
+// `accent`: 'amber' or 'violet', for the month grid's selected day.
+export default function SnoozePicker({ task, styles, accent, onSnooze, onClose }) {
   const reveal = useRevealOnOpen()
+  const calendarReveal = useRevealOnOpen()
+  const [showCalendar, setShowCalendar] = useState(false) // "Pick a date" grid open?
   const tomorrow = addDays(todayISO(), 1)
 
   // Quick choices. Two of them can land on the same day (on a Sunday,
@@ -45,20 +51,15 @@ export default function SnoozePicker({ task, styles, onSnooze, onClose }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {/* Any day you like. The browser shows its own calendar for this box.
-              `min` stops you from picking today or a past day. */}
-          <label className={`inline-flex items-center gap-2 ${chip} ${styles.off}`}>
+          {/* Any day you like: opens reverb's own month grid underneath */}
+          <button
+            onClick={() => setShowCalendar((open) => !open)}
+            aria-expanded={showCalendar}
+            className={`inline-flex items-center gap-1.5 ${chip} ${showCalendar ? styles.on : styles.off}`}
+          >
+            <CalendarDays className="size-3" />
             Pick a date
-            <input
-              type="date"
-              min={tomorrow}
-              aria-label={`Move "${task.title}" to a date`}
-              onChange={(event) => {
-                if (event.target.value >= tomorrow) onSnooze(event.target.value)
-              }}
-              className="cursor-pointer bg-transparent text-[11px] font-bold outline-none"
-            />
-          </label>
+          </button>
 
           {/* A task that already has a date (e.g. an overdue one) can lose it instead */}
           {task.due_date && (
@@ -70,6 +71,33 @@ export default function SnoozePicker({ task, styles, onSnooze, onClose }) {
             Cancel
           </button>
         </div>
+
+        <AnimatePresence>
+          {showCalendar && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              {...calendarReveal} // scroll the grid into view once it has opened
+              className="overflow-hidden"
+            >
+              {/* Tinted to match the list it opens in (warm Daily / cool Learning) */}
+              <div
+                className={`mt-1 max-w-72 rounded-2xl border p-2.5 ${
+                  accent === 'amber' ? 'border-dp-input-border bg-dp-input' : 'border-lp-input-border bg-lp-input'
+                }`}
+              >
+                <MonthGrid
+                  compact
+                  selected={task.due_date}
+                  accent={accent}
+                  isDisabled={(day) => day < tomorrow} // only future days
+                  onSelect={(day) => onSnooze(day)}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </motion.div>
   )

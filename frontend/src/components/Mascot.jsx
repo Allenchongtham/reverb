@@ -26,14 +26,14 @@ function getMood({ total, done }) {
 }
 
 function getSpeech(mood, { total, done }) {
-  if (mood === 'empty' || mood === 'celebrating') return 'All done! Go touch grass 🌱'
-  if (mood === 'happy') return `Nice rhythm! ${done} of ${total} done ✨`
-  return 'Dream big, study well 🌱'
+  if (mood === 'empty' || mood === 'celebrating') return 'All done! Go touch grass.'
+  if (mood === 'happy') return `Nice rhythm! ${done} of ${total} done`
+  return 'Dream big, study well.'
 }
 
 // What the cat says when you tap it
 function getPokeSpeech(mood) {
-  return mood === 'sleepy' ? "Huh?! I'm awake! 👀" : 'Hehe, that tickles! 😺'
+  return mood === 'sleepy' ? "Huh?! I'm awake!" : 'Hehe, that tickles!'
 }
 
 // How long the cat stays "startled" after a tap (milliseconds)

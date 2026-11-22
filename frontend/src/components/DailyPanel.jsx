@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
-import { ArrowRight, Calendar, Plus } from 'lucide-react'
+import { ArrowRight, Calendar, FerrisWheel, Plus } from 'lucide-react'
 import { useState } from 'react'
 import SpinWheel from './SpinWheel'
 import TaskList from './TaskList'
@@ -44,7 +44,7 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
           aria-expanded={showWheel}
           className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#EAB66C] bg-gradient-to-r from-[#F9D59B] to-[#F6B868] px-3.5 py-2 text-xs font-extrabold text-[#4A2B09] shadow-sm transition-all hover:brightness-105 active:scale-95"
         >
-          <span>🎡</span>
+          <FerrisWheel className="size-3.5" />
           <span>Spin Wheel</span>
           <span className={`opacity-70 transition-transform ${showWheel ? 'rotate-90' : ''}`}>›</span>
         </button>

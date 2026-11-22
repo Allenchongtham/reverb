@@ -82,7 +82,7 @@ export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
       <p className="relative z-10 mt-4 hidden text-center text-xs leading-relaxed font-semibold text-[#C7BFEF] md:block">
         Small steps.
         <br />
-        Big dreams. ✨
+        Big dreams.
       </p>
     </aside>
   )

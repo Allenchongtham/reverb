@@ -154,7 +154,7 @@ export default function App() {
       await addBrainNote(task.id, note)
       setBrainGroups(await getBrain())
       setTeachTask(null)
-      setFlash(`Saved to your ${task.topic || 'General'} Brain shelf! 🧠✨`)
+      setFlash(`Saved to your ${task.topic || 'General'} Brain shelf!`)
     } catch (err) {
       setError(err.message)
     }
@@ -184,8 +184,8 @@ export default function App() {
   // a short flash message > the task you're focusing on > the wheel's pick
   let announcement = null
   if (flash) announcement = flash
-  else if (timer.running) announcement = `Focusing on ${timer.task.title} 🎧`
-  else if (pickedTask) announcement = `Do this one! 👉 ${pickedTask.title}`
+  else if (timer.running) announcement = `Focusing on ${timer.task.title}`
+  else if (pickedTask) announcement = `Do this one: ${pickedTask.title}`
 
   const noteCount = brainGroups.reduce((sum, group) => sum + group.notes.length, 0)
 

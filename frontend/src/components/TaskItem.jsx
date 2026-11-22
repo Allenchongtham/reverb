@@ -252,6 +252,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
           <SnoozePicker
             task={task}
             styles={{ on: s.dayOn, off: s.dayOff }}
+            accent={variant === 'daily' ? 'amber' : 'violet'}
             onSnooze={(date) => {
               setShowSnooze(false)
               onSnooze(task, date)

@@ -55,6 +55,7 @@ It's built as a full-stack web app: a **Flask + SQLite** backend that serves a J
 **Look and feel**
 - **Light and dark mode**, with a sun/moon switch. The choice is remembered and applied before first paint.
 - An animated background sky: moon and twinkling stars at night, sun, clouds and birds by day. It respects the "reduce motion" setting.
+- No emojis in the interface; icons come from lucide-react so the look stays consistent.
 - A responsive layout: a sidebar and two columns on desktop; a top bar and tabs on phones.
 - Settings (display name) and About pages.
 
@@ -174,7 +175,8 @@ reverb/
 │       │   ├── TeachModal.jsx      # "What did you learn?" pop-up
 │       │   ├── ProgressCard.jsx    # "Your Progress" summary
 │       │   ├── BrainCard.jsx       # "Your Brain" summary
-│       │   └── CalendarCard.jsx    # mini calendar + day panel
+│       │   ├── CalendarCard.jsx    # mini calendar + day panel
+│       │   └── MonthGrid.jsx       # reusable month of days (calendar card + snooze "Pick a date")
 │       └── pages/
 │           ├── Brain.jsx           # notes grouped by topic
 │           ├── Settings.jsx        # display name
