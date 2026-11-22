@@ -3,3 +3,7 @@ node_modules/
 instance/
 __pycache__/
 .env
+
+# Personal notes, kept local only
+FEATURES.md
+progress.md

@@ -4,10 +4,6 @@ A cozy to-do app with two lists side by side, **Daily** for everyday tasks and *
 
 It's built as a full-stack web app: a **Flask + SQLite** backend that serves a JSON API, and a **React + Vite** frontend styled with Tailwind CSS and animated with Framer Motion.
 
-> **More documentation**
-> - [`FEATURES.md`](FEATURES.md) explains every feature in detail, in plain language. It's written for sharing with people who use the app.
-> - [`progress.md`](progress.md) is the build checklist, with completed items crossed out.
-
 ---
 
 ## Contents
@@ -183,8 +179,6 @@ reverb/
 │           ├── Brain.jsx           # notes grouped by topic
 │           ├── Settings.jsx        # display name
 │           └── About.jsx
-├── FEATURES.md             # full feature guide (user-facing)
-├── progress.md             # build checklist
 └── README.md               # this file
 ```
 
@@ -328,7 +322,7 @@ All of these return the **whole parent task**.
 
 ## Development notes
 
-- **One feature per branch.** Each step was built on its own git branch (see [Build history](#build-history)), and `progress.md` is updated as items are finished.
+- **One feature per branch.** Each step was built on its own git branch (see [Build history](#build-history)).
 - **Keep the code beginner-friendly.** The project is also a learning exercise, so the code is kept simple, readable and well commented, and new concepts are explained in comments where they first appear.
 - **Run the linter** (`npm run lint` in `frontend/`) before committing. It should report nothing.
 - **Test without touching real data.** Testing has been done against a throwaway copy of the backend (on another port, with its own database), driven by Playwright in a real browser. Your own `instance/todo.db` is never used for tests.
@@ -346,7 +340,7 @@ All of these return the **whole parent task**.
 | 4 | `step-4-mascot` | The cat mascot, moods, confetti |
 | 5 | `step-5-spin-wheel` | Spin Wheel |
 | 6 | `step-6-focus-brain` | Focus timer, Teach the Mascot, Brain page |
-| 7 | `step-7-theme-polish` | Light/dark mode, adjustable timer, animated sky, note deletion, FEATURES.md |
+| 7 | `step-7-theme-polish` | Light/dark mode, adjustable timer, animated sky, note deletion |
 | + | `feature-recurring-tasks` | Repeating tasks |
 | + | `feature-subtasks` | Subtasks / checklists |
 | + | `feature-calendar` | Due dates and the mini calendar |
