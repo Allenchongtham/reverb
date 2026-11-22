@@ -30,14 +30,18 @@ This document walks through everything reverb can do today, how each feature wor
 
 The **sidebar** on the left holds:
 - the reverb logo, a pair of cat ears
-- links to **Home**, **Brain**, **Settings** and **About**. The Brain link shows a small badge with the number of notes you have saved.
+- links to **Home**, **Calendar**, **Brain**, **Settings** and **About**. The Brain link shows a small badge with the number of notes you have saved.
 - at the bottom, a sun-and-moon switch for light and dark mode, and the motto *"Small steps. Big dreams."* over a row of pine trees
 
-The **main area** shows the cat at the top. Below it are the two lists side by side, Daily on the left and Learning on the right. Under the lists are two small summary cards, **Your Progress** and **Your Brain**, and below those a **Calendar** for planning the days ahead.
+The **main area** shows the cat at the top. Below it are the two lists side by side, Daily on the left and Learning on the right. Under the lists are three small summary cards: **Your Progress**, **Your Brain** and **Upcoming**.
 
 ### On a phone
 
-The sidebar turns into a slim bar across the top of the screen, with icons for each page and the theme switch. There isn't room for both lists at once, so reverb shows one at a time.
+On a phone, reverb is laid out like a phone app:
+- A slim bar across the top shows the reverb logo on the left and the sun-and-moon theme switch on the right.
+- A **tab bar along the bottom of the screen**, within easy reach of your thumb, has a button for each page: **Home**, **Calendar**, **Brain**, **Settings** and **About**. The page you're on is highlighted in violet, and the Brain button shows a small badge with your number of notes. Switching pages always starts you at the top of the new page.
+
+There isn't room for both lists at once, so reverb shows one at a time.
 
 Two tabs at the top switch between them. Each tab also shows a running count, such as **Daily (1/3)** or **Learning (0/3)**, so you can see how you're doing on each list without switching.
 
@@ -244,13 +248,14 @@ The cat is always a little alive: its tail wags and its scarf flutters in the br
 
 ## 7. Progress at a glance and the calendar
 
-Below the two lists are two summary cards:
+Below the two lists are three summary cards:
 - **Your Progress** shows how many tasks you've finished out of all the tasks currently in your lists, with a progress bar and a percentage.
 - **Your Brain** shows how many notes you've saved and across how many topics, with a **View Notes** button that takes you to your Brain.
+- **Upcoming** shows how many tasks you've planned for the days ahead and which one is next, for example *"5 planned • Next: Call mom, Tomorrow"*. Its **Calendar** button opens the Calendar page (it says **Plan ahead** when nothing is planned yet).
 
 ### The calendar
 
-Under the summary cards is a small calendar for planning ahead. Its header tells you how many tasks you've planned for the days to come.
+The calendar has its own page, so it's always one tap away: use **Calendar** in the sidebar on a computer or in the bottom tab bar on a phone, or the button on the Upcoming card. The top of the page tells you how many tasks you've planned for the days to come, and **Back** returns you to Home.
 
 **Reading the calendar.** The calendar shows one month at a time, with weeks starting on Monday. Today has a violet outline, and days in the past are dimmer. Days with something on them have small colored dots underneath the date: an **amber** dot means there's a Daily task that day, and a **violet** dot means there's a Learning task. Use the arrows to move between months, and click the month's name to jump back to today.
 
@@ -268,7 +273,7 @@ Under the summary cards is a small calendar for planning ahead. Its header tells
 
 ## 8. Light mode and dark mode
 
-reverb comes in two looks, and you can switch between them at any time with the sun-and-moon switch in the sidebar (or in the top bar on a phone).
+reverb comes in two looks, and you can switch between them at any time with the sun-and-moon switch in the sidebar (or at the right of the top bar on a phone).
 
 - **Dark mode** is the default. It's a calm midnight purple with the night sky in the background.
 - **Light mode** is bright and airy: a soft lavender page with white cards and the daytime sky.
@@ -393,7 +398,7 @@ reverb/
 │       ├── components/       # the building blocks: sidebar, lists, task rows, checklists, repeat picker,
 │       │                     # Spin Wheel, focus timer, "What did you learn?" window,
 │       │                     # the cat, the sky, the summary cards and the calendar
-│       └── pages/            # the Brain, Settings and About pages
+│       └── pages/            # the Calendar, Brain, Settings and About pages
 ├── progress.md           # the build checklist
 └── FEATURES.md           # this document
 ```

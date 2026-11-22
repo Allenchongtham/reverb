@@ -95,7 +95,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
       {/* flex-wrap: if the buttons don't fit next to the title (narrow phones),
           they move to their own line underneath instead of squashing the title */}
       <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
-        <div className="flex min-w-[60%] flex-1 items-center gap-3">
+        <div className="flex min-w-[55%] flex-1 items-center gap-3">
           {/* Round checkbox */}
           <button
             onClick={() => onToggle(task.id, !task.done)}

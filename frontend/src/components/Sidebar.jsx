@@ -1,72 +1,59 @@
-import { Brain, Home, Info, Moon, Settings, Sun } from 'lucide-react'
+import { Brain, CalendarDays, Home, Info, Moon, Settings, Sun } from 'lucide-react'
 
-// Left sidebar on desktop, a top bar on phones (the `md:` classes switch it).
-// `noteCount` is shown as a little badge next to "Brain".
-// `theme` / `setTheme`: the sun/moon switch at the bottom ('dark' or 'light').
-// The sidebar itself stays dark in both themes.
-export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
-  // The pages you can switch between
-  const NAV_ITEMS = [
+// The pages you can switch between (used by the sidebar and the phone tab bar)
+function navItems(noteCount) {
+  return [
     { id: 'home', label: 'Home', icon: Home },
+    { id: 'calendar', label: 'Calendar', icon: CalendarDays },
     { id: 'brain', label: 'Brain', icon: Brain, count: noteCount },
     { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'about', label: 'About', icon: Info },
   ]
+}
+
+// Navigation. Two layouts, switched by the `md:` (768px and wider) classes:
+// - Computers: a sidebar on the left with links, the theme switch and the motto.
+// - Phones: a slim bar at the top (logo + theme switch) and a tab bar fixed
+//   to the bottom of the screen, where thumbs can reach it, like most phone apps.
+// `noteCount` is shown as a little badge on "Brain".
+// `theme` / `setTheme`: the sun/moon switch ('dark' or 'light').
+// The navigation stays dark in both themes.
+export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
+  const items = navItems(noteCount)
 
   return (
-    <aside className="relative flex w-full shrink-0 justify-between overflow-hidden items-center gap-2 border-b border-sidebar-border bg-sidebar p-4 text-white md:w-60 md:flex-col md:border-r md:border-b-0 md:p-6 lg:w-64">
-      {/* Pine-tree silhouette at the bottom (desktop only, just decoration) */}
-      <svg
-        viewBox="0 0 240 90"
-        className="pointer-events-none absolute bottom-0 left-0 hidden w-full opacity-35 md:block"
-      >
-        <path d="M0 90 L0 58 Q60 40 130 62 T240 48 L240 90 Z" fill="#3B2D71" />
-        <polygon points="24,62 32,34 40,62" fill="#120E24" />
-        <polygon points="44,66 54,30 64,66" fill="#120E24" />
-        <polygon points="68,68 75,42 82,68" fill="#120E24" />
-        <polygon points="196,60 205,32 214,60" fill="#120E24" />
-      </svg>
+    <>
+      {/* ---------- Phones: slim top bar ---------- */}
+      <header className="flex items-center justify-between border-b border-sidebar-border bg-sidebar px-4 py-2.5 text-white md:hidden">
+        <Logo onClick={() => setPage('home')} small />
+        <ThemeToggle theme={theme} setTheme={setTheme} small />
+      </header>
 
-      {/* Logo: cat-ears outline + "reverb" */}
-      <button
-        onClick={() => setPage('home')}
-        className="group relative z-10 flex cursor-pointer items-center gap-2.5 md:mt-2 md:flex-col"
+      {/* ---------- Phones: tab bar at the bottom ---------- */}
+      {/* pb-[env(...)] keeps it above the iPhone home bar when installed as an app */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sidebar-border bg-sidebar/95 px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] text-white backdrop-blur md:hidden"
       >
-        <div className="flex size-11 items-center justify-center rounded-2xl border border-[#5B4B9E] bg-[#2A234D] shadow-[0_0_20px_rgba(139,92,246,0.4)] transition-transform group-hover:scale-105">
-          <svg viewBox="0 0 40 36" className="size-7">
-            <path
-              d="M7 22 L6 7 L15 14 Q20 12.5 25 14 L34 7 L33 22 C33 29, 7 29, 7 22 Z"
-              fill="none"
-              stroke="#E9D5FF"
-              strokeWidth="2.4"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-        <span className="hidden text-xl font-extrabold tracking-tight sm:inline">reverb</span>
-      </button>
-
-      {/* Navigation links */}
-      <nav className="relative z-10 flex gap-1.5 md:my-8 md:flex-col">
-        {NAV_ITEMS.map((item) => {
-          // A component stored in a variable must start with a capital letter
-          // so React treats <Icon /> as a component, not an HTML tag.
+        {items.map((item) => {
           const Icon = item.icon
           const active = page === item.id
           return (
             <button
               key={item.id}
               onClick={() => setPage(item.id)}
-              className={`flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition-all sm:text-sm ${
-                active
-                  ? 'border border-[#52468C] bg-[#362E5E] text-white shadow-sm'
-                  : 'border border-transparent text-[#B2A9D9] hover:bg-white/5 hover:text-white'
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex cursor-pointer flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-bold transition-colors ${
+                active ? 'text-white' : 'text-[#B2A9D9]'
               }`}
             >
-              <Icon className="size-4" />
-              <span className="hidden sm:inline">{item.label}</span>
+              {/* The active tab's icon sits in a small violet pill */}
+              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-violet' : ''}`}>
+                <Icon className="size-4.5" />
+              </span>
+              {item.label}
               {item.count > 0 && (
-                <span className="ml-auto hidden rounded-full bg-violet/30 px-2 py-0.5 text-[11px] font-extrabold text-[#DDD6FE] md:inline-block">
+                <span className="absolute top-0 right-[calc(50%-1.4rem)] min-w-4 rounded-full bg-amber px-1 text-[9px] leading-4 font-extrabold text-on-amber">
                   {item.count}
                 </span>
               )}
@@ -75,27 +62,102 @@ export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
         })}
       </nav>
 
-      {/* Theme switch: pinned to the bottom on desktop, at the end of the top bar on phones */}
-      <ThemeToggle theme={theme} setTheme={setTheme} />
+      {/* ---------- Computers: sidebar ---------- */}
+      <aside className="relative hidden w-60 shrink-0 flex-col items-center overflow-hidden border-r border-sidebar-border bg-sidebar p-6 text-white md:flex lg:w-64">
+        {/* Pine-tree silhouette at the bottom (just decoration) */}
+        <svg viewBox="0 0 240 90" className="pointer-events-none absolute bottom-0 left-0 w-full opacity-35">
+          <path d="M0 90 L0 58 Q60 40 130 62 T240 48 L240 90 Z" fill="#3B2D71" />
+          <polygon points="24,62 32,34 40,62" fill="#120E24" />
+          <polygon points="44,66 54,30 64,66" fill="#120E24" />
+          <polygon points="68,68 75,42 82,68" fill="#120E24" />
+          <polygon points="196,60 205,32 214,60" fill="#120E24" />
+        </svg>
 
-      {/* Motto (desktop only) */}
-      <p className="relative z-10 mt-4 hidden text-center text-xs leading-relaxed font-semibold text-[#C7BFEF] md:block">
-        Small steps.
-        <br />
-        Big dreams.
-      </p>
-    </aside>
+        <div className="mt-2">
+          <Logo onClick={() => setPage('home')} />
+        </div>
+
+        {/* Navigation links */}
+        <nav className="relative z-10 my-8 flex flex-col gap-1.5">
+          {items.map((item) => {
+            // A component stored in a variable must start with a capital letter
+            // so React treats <Icon /> as a component, not an HTML tag.
+            const Icon = item.icon
+            const active = page === item.id
+            return (
+              <button
+                key={item.id}
+                onClick={() => setPage(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-bold transition-all ${
+                  active
+                    ? 'border border-[#52468C] bg-[#362E5E] text-white shadow-sm'
+                    : 'border border-transparent text-[#B2A9D9] hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <Icon className="size-4" />
+                <span>{item.label}</span>
+                {item.count > 0 && (
+                  <span className="ml-auto rounded-full bg-violet/30 px-2 py-0.5 text-[11px] font-extrabold text-[#DDD6FE]">
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* Theme switch, pinned to the bottom */}
+        <div className="mt-auto">
+          <ThemeToggle theme={theme} setTheme={setTheme} />
+        </div>
+
+        {/* Motto */}
+        <p className="relative z-10 mt-4 text-center text-xs leading-relaxed font-semibold text-[#C7BFEF]">
+          Small steps.
+          <br />
+          Big dreams.
+        </p>
+      </aside>
+    </>
   )
 }
 
-// Sun / moon pill. The active side is filled in.
-function ThemeToggle({ theme, setTheme }) {
+// Cat-ears logo + "reverb". `small`: the compact phone version, side by side.
+function Logo({ onClick, small = false }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`group relative z-10 flex cursor-pointer items-center ${small ? 'gap-2' : 'flex-col gap-2.5'}`}
+    >
+      <div
+        className={`flex items-center justify-center border border-[#5B4B9E] bg-[#2A234D] shadow-[0_0_20px_rgba(139,92,246,0.4)] transition-transform group-hover:scale-105 ${
+          small ? 'size-8 rounded-xl' : 'size-11 rounded-2xl'
+        }`}
+      >
+        <svg viewBox="0 0 40 36" className={small ? 'size-5' : 'size-7'}>
+          <path
+            d="M7 22 L6 7 L15 14 Q20 12.5 25 14 L34 7 L33 22 C33 29, 7 29, 7 22 Z"
+            fill="none"
+            stroke="#E9D5FF"
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+      <span className={`font-extrabold tracking-tight ${small ? 'text-lg' : 'text-xl'}`}>reverb</span>
+    </button>
+  )
+}
+
+// Sun / moon pill. The active side is filled in. `small`: the phone version.
+function ThemeToggle({ theme, setTheme, small = false }) {
   const options = [
     { id: 'light', label: 'Light mode', icon: Sun, active: 'bg-[#FBBF24] text-[#1E1936]' },
     { id: 'dark', label: 'Dark mode', icon: Moon, active: 'bg-violet text-white' },
   ]
   return (
-    <div className="relative z-10 flex shrink-0 gap-1 self-center rounded-full border border-[#3A3166] bg-[#2A234D] p-1 md:mt-auto">
+    <div className="relative z-10 flex shrink-0 gap-1 rounded-full border border-[#3A3166] bg-[#2A234D] p-1">
       {options.map((option) => {
         const Icon = option.icon
         const isActive = theme === option.id
@@ -106,11 +168,11 @@ function ThemeToggle({ theme, setTheme }) {
             aria-label={option.label}
             aria-pressed={isActive}
             title={option.label}
-            className={`flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors ${
+            className={`flex cursor-pointer items-center justify-center rounded-full transition-colors ${small ? 'size-7' : 'size-8'} ${
               isActive ? option.active : 'text-[#B2A9D9] hover:text-white'
             }`}
           >
-            <Icon className="size-4" />
+            <Icon className={small ? 'size-3.5' : 'size-4'} />
           </button>
         )
       })}

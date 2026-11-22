@@ -111,3 +111,8 @@ Completed items are ~~crossed out~~. For a full description of every feature, se
    - ~~"Pick a date" uses reverb's own month grid (matches light/dark and each list's colors) instead of the browser's picker~~
    - ~~Month grid shared with the Calendar card (`MonthGrid.jsx`)~~
    - ~~Emojis removed from the interface; lucide icons where one was needed (Spin Wheel, "Do this one!")~~
+3. ~~Phone navigation + Calendar page~~ (branch `mobile-nav-calendar-page`)
+   - ~~Phones: slim top bar (logo + theme switch) and a bottom tab bar instead of the big top block~~
+   - ~~Calendar moved to its own page (sidebar + tab bar link) instead of the bottom of Home~~
+   - ~~"Upcoming" card on Home: next planned task + shortcut to the Calendar~~
+   - ~~Switching pages scrolls back to the top~~

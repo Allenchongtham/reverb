@@ -49,14 +49,14 @@ It's built as a full-stack web app: a **Flask + SQLite** backend that serves a J
 - It talks in a speech bubble, wags its tail, and reacts when you tap it.
 
 **Planning and overview**
-- **Calendar:** a month grid with dots on busy days. Click a day to see its tasks and plan new ones. Future tasks wait in the calendar and join the lists on their day.
-- **Summary cards:** overall progress, plus a count of Brain notes and topics.
+- **Calendar page:** a month grid with dots on busy days. Click a day to see its tasks and plan new ones. Future tasks wait in the calendar and join the lists on their day.
+- **Summary cards:** overall progress, a count of Brain notes and topics, and an "Upcoming" card showing the next planned task with a shortcut to the Calendar.
 
 **Look and feel**
 - **Light and dark mode**, with a sun/moon switch. The choice is remembered and applied before first paint.
 - An animated background sky: moon and twinkling stars at night, sun, clouds and birds by day. It respects the "reduce motion" setting.
 - No emojis in the interface; icons come from lucide-react so the look stays consistent.
-- A responsive layout: a sidebar and two columns on desktop; a top bar and tabs on phones.
+- A responsive layout: a sidebar and two columns on desktop; on phones, a slim top bar, a bottom tab bar (like a native app) and tabs to switch between the two lists.
 - Settings (display name) and About pages.
 
 ---
@@ -160,7 +160,7 @@ reverb/
 │       ├── dates.js            # date helpers ("Today", "Tomorrow", next weekend, future/overdue checks)
 │       ├── useRevealOnOpen.js  # scrolls a just-opened panel into view
 │       ├── components/
-│       │   ├── Sidebar.jsx         # navigation + sun/moon theme switch
+│       │   ├── Sidebar.jsx         # desktop sidebar + phone top bar and bottom tab bar, theme switch
 │       │   ├── SkyBackdrop.jsx     # animated night/day sky
 │       │   ├── Mascot.jsx          # the cat, its moods and speech bubble
 │       │   ├── DailyPanel.jsx      # Daily list + Spin Wheel toggle
@@ -175,9 +175,11 @@ reverb/
 │       │   ├── TeachModal.jsx      # "What did you learn?" pop-up
 │       │   ├── ProgressCard.jsx    # "Your Progress" summary
 │       │   ├── BrainCard.jsx       # "Your Brain" summary
-│       │   ├── CalendarCard.jsx    # mini calendar + day panel
+│       │   ├── UpcomingCard.jsx    # "Upcoming" summary (next planned task)
+│       │   ├── CalendarCard.jsx    # month grid + day panel (used on the Calendar page)
 │       │   └── MonthGrid.jsx       # reusable month of days (calendar card + snooze "Pick a date")
 │       └── pages/
+│           ├── Calendar.jsx        # plan the days ahead
 │           ├── Brain.jsx           # notes grouped by topic
 │           ├── Settings.jsx        # display name
 │           └── About.jsx
@@ -349,8 +351,10 @@ All of these return the **whole parent task**.
 | + | `feature-subtasks` | Subtasks / checklists |
 | + | `feature-calendar` | Due dates and the mini calendar |
 | + | `feature-snooze` | Snooze / reschedule |
+| + | `polish-date-picker-no-emoji` | Themed "Pick a date" grid, emojis removed |
+| + | `mobile-nav-calendar-page` | Phone bottom tab bar, Calendar page, Upcoming card |
 
-Each branch builds on the one before it, so `feature-snooze` contains everything.
+Each branch builds on the one before it, so `mobile-nav-calendar-page` contains everything.
 
 ---
 

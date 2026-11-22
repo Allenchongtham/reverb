@@ -12,7 +12,6 @@ import {
   updateTask,
 } from './api'
 import BrainCard from './components/BrainCard'
-import CalendarCard from './components/CalendarCard'
 import DailyPanel from './components/DailyPanel'
 import LearningPanel from './components/LearningPanel'
 import Mascot from './components/Mascot'
@@ -20,8 +19,10 @@ import ProgressCard from './components/ProgressCard'
 import Sidebar from './components/Sidebar'
 import SkyBackdrop from './components/SkyBackdrop'
 import TeachModal from './components/TeachModal'
+import UpcomingCard from './components/UpcomingCard'
 import About from './pages/About'
 import Brain from './pages/Brain'
+import Calendar from './pages/Calendar'
 import Settings from './pages/Settings'
 import { loadText, saveText } from './storage'
 import { dayName, isFutureTask } from './dates'
@@ -37,7 +38,7 @@ export default function App() {
   const [tasks, setTasks] = useState([])
   const [ready, setReady] = useState(false) // true once tasks have loaded
   const [error, setError] = useState('')
-  const [page, setPage] = useState('home') // 'home' | 'brain' | 'settings' | 'about'
+  const [page, setPage] = useState('home') // 'home' | 'calendar' | 'brain' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
   const [userName, setUserName] = useState(() => loadText('userName', 'Allen') || 'Allen')
   const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
@@ -57,6 +58,12 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     saveText('theme', theme)
   }, [theme])
+
+  // Opening another page starts at the top (handy when you tap the phone tab
+  // bar after scrolling down)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [page])
 
   // Load every task and Brain note once when the app starts
   useEffect(() => {
@@ -203,7 +210,8 @@ export default function App() {
     <div className="flex min-h-screen flex-col md:flex-row">
       <Sidebar page={page} setPage={setPage} noteCount={noteCount} theme={theme} setTheme={setTheme} />
 
-      <main className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+      {/* pb-28 on phones: room for the bottom tab bar, so it never covers the end of a page */}
+      <main className="relative flex-1 overflow-y-auto px-4 pt-6 pb-28 sm:px-8 sm:pt-8 md:pb-8 lg:px-10">
         {/* Moon + stars (dark) or sun + clouds + birds (light), behind everything */}
         <SkyBackdrop theme={theme} />
 
@@ -220,6 +228,16 @@ export default function App() {
           )}
 
           {page === 'about' && <About onDone={() => setPage('home')} />}
+
+          {page === 'calendar' && (
+            <Calendar
+              tasks={tasks}
+              onAdd={handleAdd}
+              onChange={handleChange}
+              onDelete={handleDelete}
+              onBack={() => setPage('home')}
+            />
+          )}
 
           {page === 'brain' && <Brain groups={brainGroups} onDelete={handleDeleteNote} onBack={() => setPage('home')} />}
 
@@ -267,10 +285,11 @@ export default function App() {
               <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <ProgressCard tasks={currentTasks} />
                 <BrainCard groups={brainGroups} onOpen={() => setPage('brain')} />
+                {/* What's planned next, with a shortcut to the Calendar page */}
+                <div className="lg:col-span-2">
+                  <UpcomingCard tasks={tasks} onOpen={() => setPage('calendar')} />
+                </div>
               </div>
-
-              {/* Mini calendar: plan tasks for upcoming days */}
-              <CalendarCard tasks={tasks} onAdd={handleAdd} onChange={handleChange} onDelete={handleDelete} />
             </>
           )}
         </div>

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarDays, Check, Plus, Repeat, Trash2 } from 'lucide-react'
+import { Check, Plus, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { dayName, isFutureTask, todayISO, weekdayOfISO } from '../dates'
+import { dayName, todayISO, weekdayOfISO } from '../dates'
 import MonthGrid from './MonthGrid'
 
 // Everything happening on one day ("2026-11-24"):
@@ -14,9 +14,9 @@ function tasksOn(day, tasks) {
   return { planned, repeating }
 }
 
-// The mini calendar on the Home page: a month grid with colored dots on busy
-// days (amber = Daily, violet = Learning). Click a day to see its tasks and
-// plan new ones for it.
+// The calendar (shown on the Calendar page): a month grid with colored dots on
+// busy days (amber = Daily, violet = Learning). Click a day to see its tasks
+// and plan new ones for it.
 export default function CalendarCard({ tasks, onAdd, onChange, onDelete }) {
   const today = todayISO()
   const [selected, setSelected] = useState(today) // the clicked day
@@ -26,24 +26,9 @@ export default function CalendarCard({ tasks, onAdd, onChange, onDelete }) {
     return planned.length + repeating.length
   }
 
-  const plannedAhead = tasks.filter((t) => isFutureTask(t) && !t.done).length
-
   return (
-    <section className="mt-6 rounded-3xl border border-surface-border bg-surface p-5 sm:p-6 light:shadow-sm">
-      {/* Header */}
-      <div className="mb-4 flex items-center gap-3.5">
-        <div className="flex size-10 items-center justify-center rounded-2xl bg-chip text-chip-ink">
-          <CalendarDays className="size-5" />
-        </div>
-        <div>
-          <h3 className="text-sm font-extrabold">Calendar</h3>
-          <p className="text-xs font-semibold text-muted">
-            {plannedAhead === 0 ? 'Plan tasks for the days ahead' : `${plannedAhead} task${plannedAhead === 1 ? '' : 's'} planned ahead`}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,320px)_1fr]">
+    <section className="rounded-3xl border border-surface-border bg-surface p-5 sm:p-6 light:shadow-sm">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,340px)_1fr]">
         {/* ---------- Month grid (shared with the snooze picker) ---------- */}
         <MonthGrid
           selected={selected}
