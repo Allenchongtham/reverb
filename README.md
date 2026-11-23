@@ -2,6 +2,8 @@
 
 A cozy to-do app that splits your day into two lists, **Daily** for everyday chores and **Learning** for study, watched over by a black cat whose mood follows your progress. Learning tasks run on an adjustable focus timer, and each finished session asks what you learned, building a "Brain" of one-line notes grouped by topic. Tasks can repeat, break into checklist steps, be planned on a calendar or snoozed to another day. A spin wheel picks a daily task for you when you can't decide.
 
+## System Architecture
+
 ![Architecture](docs/architecture.png)
 
 ## Features
