@@ -16,7 +16,7 @@ and keep a "Brain" of one-line notes on everything you've learned.
 
 ---
 
-## About
+## What it is
 
 reverb splits your day into two lists: **Daily** for everyday chores and **Learning** for study. A black cat sits above them, and its mood follows how much you've done today.
 
