@@ -2,7 +2,7 @@
 
 # reverb
 
-### A cozy to-do app with a black cat that cheers you on
+### A to-do app with a black cat that cheers you on
 
 Split your day into **Daily** chores and **Learning** study, focus with a timer,<br/>
 and keep a "Brain" of one-line notes on everything you've learned.
