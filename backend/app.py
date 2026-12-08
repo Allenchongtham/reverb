@@ -144,6 +144,8 @@ def create_task():
 
     if not title:
         return error("title is required")
+    if len(title) > 200:  # same limit as the database column, String(200)
+        return error("title must be 200 characters or less")
     if panel not in VALID_PANELS:
         return error("panel must be 'daily' or 'learning'")
 
@@ -177,6 +179,8 @@ def update_task(task_id):
         title = (data["title"] or "").strip()
         if not title:
             return error("title cannot be empty")
+        if len(title) > 200:
+            return error("title must be 200 characters or less")
         task.title = title
 
     if "topic" in data and task.panel == "learning":

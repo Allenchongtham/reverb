@@ -7,14 +7,6 @@ Inside, "assert <something true>" checks the result: if it's false, the test fai
 
 import pytest
 
-# KNOWN BUG (found by this test): app.py doesn't check task title length, so a
-# 201-character title is saved. Subtasks and notes DO check their limits.
-# "xfail" = "expected to fail": pytest reports it as a known failure instead of
-# an error. strict=True means that once the bug is fixed, pytest will say so,
-# as a reminder to delete this marker.
-KNOWN_TITLE_LENGTH_BUG = pytest.mark.xfail(strict=True, reason="BUG: task titles over 200 chars are not rejected")
-
-
 # ---------- Creating tasks ----------
 
 
@@ -163,7 +155,6 @@ def test_rename_task_rejects_empty_title(client, make_task):
 
 
 # The README says titles are at most 200 characters (the database column is String(200)).
-@KNOWN_TITLE_LENGTH_BUG
 def test_create_task_rejects_title_over_200_chars(client):
     response = client.post("/api/tasks", json={"title": "x" * 201, "panel": "daily"})
     assert response.status_code == 400
@@ -171,7 +162,6 @@ def test_create_task_rejects_title_over_200_chars(client):
 
 
 # The same 200-character limit applies when renaming.
-@KNOWN_TITLE_LENGTH_BUG
 def test_rename_task_rejects_title_over_200_chars(client, make_task):
     task = make_task()
     response = client.patch(f"/api/tasks/{task['id']}", json={"title": "x" * 201})
