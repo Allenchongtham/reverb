@@ -5,6 +5,7 @@ Run it with:   python app.py
 It listens on http://localhost:5000 and every route lives under /api.
 """
 
+import os
 from datetime import date, timedelta, timezone
 
 from flask import Flask, jsonify, request
@@ -19,7 +20,9 @@ app = Flask(__name__)
 
 # SQLite stores the whole database in a single file. Flask-SQLAlchemy puts a
 # relative path like this inside the "instance/" folder (which is git-ignored).
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///todo.db"
+# The tests set REVERB_DATABASE_URI to a temporary in-memory database instead,
+# so they never touch your real todo.db. Normally it isn't set and todo.db is used.
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("REVERB_DATABASE_URI", "sqlite:///todo.db")
 
 # CORS lets the React dev server (a different port) call this API from the browser.
 CORS(app)

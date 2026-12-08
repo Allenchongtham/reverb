@@ -7,3 +7,6 @@ __pycache__/
 # Personal notes, kept local only
 FEATURES.md
 progress.md
+
+# Test runs
+.pytest_cache/

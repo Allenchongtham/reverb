@@ -273,6 +273,18 @@ reverb/
 
 ---
 
+## Testing
+
+The backend has pytest tests in `backend/tests/`. They use a temporary in-memory database, so your real `todo.db` is never touched.
+
+```bash
+cd backend && source venv/bin/activate
+pip install -r requirements-dev.txt   # first time only
+pytest                                # or "pytest -v" to list every test
+```
+
+---
+
 ## Development
 
 - **One feature per branch**: each feature is built on its own branch, then `main` is fast-forwarded to it.
