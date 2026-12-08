@@ -22,7 +22,7 @@ reverb splits your day into two lists: **Daily** for everyday chores and **Learn
 
 Learning tasks run on a focus timer you can set from 1 to 180 minutes. When a session ends, reverb asks what you learned and saves your one-line answer to the **Brain**, grouped by topic. Tasks can repeat, be broken into checklist steps, be planned on a calendar or snoozed to another day. When you can't decide what to do next, a **Spin Wheel** picks a daily task for you.
 
-Everything runs locally. No accounts, API keys or external services are needed.
+Everything runs locally. No accounts or API keys are needed. The only outside request is the Plus Jakarta Sans font, loaded from Google Fonts; without internet the app still works, in a fallback font.
 
 ---
 
@@ -72,14 +72,14 @@ Everything runs locally. No accounts, API keys or external services are needed.
 - **Frontend**: React, Vite, Tailwind CSS, lucide icons
 - **Backend**: Python, Flask
 - **Database**: SQLite with SQLAlchemy
-- **Quality**: oxlint, Playwright
+- **Quality**: pytest (backend tests), oxlint (frontend lint)
 
 ---
 
 ## Requirements
 
 - Python 3.10+ (developed on 3.13)
-- Node.js 20+ and npm (developed on Node 24)
+- Node.js 20.19+ or 22.12+, and npm (developed on Node 24)
 
 ---
 
@@ -140,7 +140,7 @@ reverb has no config file. Settings are either changed in the app (and remembere
 | Focus length | `[−] 25 min [+]` under the timer | 1 to 180 minutes, default 25. Saved as `localStorage.focusMinutes` |
 | Display name | Settings page | Saved as `localStorage.userName` |
 | Backend port | `backend/app.py` → `app.run(port=5000)` | If you change it, change the proxy target too |
-| Database path | `backend/app.py` → `SQLALCHEMY_DATABASE_URI` | Default `sqlite:///todo.db`, stored in `backend/instance/` |
+| Database path | `backend/app.py` → `SQLALCHEMY_DATABASE_URI` | Default `sqlite:///todo.db`, stored in `backend/instance/`. The `REVERB_DATABASE_URI` environment variable overrides it (the tests use this) |
 | API proxy | `frontend/vite.config.js` → `server.proxy` | Forwards `/api/*` from the dev server to Flask |
 
 Settings saved in the browser belong to that browser only. Clearing site data resets them.
@@ -250,9 +250,12 @@ reverb/
 │   ├── app.py                  Flask app: startup update, repeat reset, all routes
 │   ├── models.py               Task, Subtask, BrainNote
 │   ├── requirements.txt
+│   ├── requirements-dev.txt    adds pytest, for running the tests
+│   ├── pytest.ini              pytest settings
+│   ├── tests/                  pytest tests (tasks, subtasks, Brain notes, repeating tasks)
 │   └── instance/todo.db        SQLite database, created on first run (git-ignored)
 ├── frontend/
-│   ├── index.html              font, and applies the saved theme before React loads
+│   ├── index.html              loads the font from Google Fonts, applies the saved theme before React loads
 │   ├── vite.config.js          React and Tailwind plugins, /api proxy to Flask
 │   └── src/
 │       ├── App.jsx             top-level state: tasks, notes, page, theme, timer
@@ -287,10 +290,10 @@ pytest                                # or "pytest -v" to list every test
 
 ## Development
 
-- **One feature per branch**: each feature is built on its own branch, then `main` is fast-forwarded to it.
+- **One feature per branch**: each feature is built on its own branch and merged into `main` through a pull request.
 - **Beginner-friendly code**: this is also a learning project, so the code is kept simple and commented, with new ideas explained where they first appear.
 - **Lint before committing**: `npm run lint` should report nothing.
-- **Test on throwaway data**: run a copy of the backend on another port with its own database, and drive it in a real browser with Playwright. Your own `instance/todo.db` is never touched.
+- **Test on throwaway data**: the pytest tests use an in-memory database. For checking the interface, run a copy of the backend on another port with its own database and click through the app by hand. Playwright has been used for this from a separate scratch folder, but it isn't part of this project. Your own `instance/todo.db` is never touched.
 
 ---
 
