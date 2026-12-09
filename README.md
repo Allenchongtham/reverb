@@ -28,7 +28,19 @@ Everything runs locally. No accounts or API keys are needed. The only outside re
 
 ## Architecture
 
-![reverb architecture](docs/architecture.png)
+```mermaid
+flowchart LR
+    ui["React app<br/>Vite · localhost:5173"]
+    api["Flask API<br/>app.py · localhost:5000"]
+    db[("SQLite<br/>instance/todo.db")]
+    ls[("localStorage<br/>in the browser")]
+
+    ui -- "/api/... requests<br/>via the Vite proxy" --> api
+    api -- "tasks, steps, Brain notes<br/>(SQLAlchemy)" --> db
+    ui -- "theme, focus length,<br/>display name" --> ls
+```
+
+The React app never calls Flask directly: it requests `/api/...` from its own server, and Vite forwards those requests to Flask. Everything you create is saved in SQLite. Small preferences stay in your browser.
 
 ---
 
@@ -270,8 +282,6 @@ reverb/
 │       ├── topics.js           topic name → badge colour
 │       ├── components/         lists, task rows, pickers, wheel, timer, cat, sky, cards
 │       └── pages/              Calendar, Brain, Settings, About
-├── docs/
-│   └── architecture.png        architecture diagram
 ├── LICENSE                     MIT license
 └── README.md
 ```
