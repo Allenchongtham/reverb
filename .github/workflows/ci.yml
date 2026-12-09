@@ -1,0 +1,47 @@
+# CI = "continuous integration": GitHub runs these checks automatically on a
+# fresh Linux machine every time code is pushed to main or a pull request is
+# opened or updated. A green check means the tests, lint and build all passed.
+
+name: CI
+
+# When to run
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # ---------- Backend: run the pytest tests ----------
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend # every "run:" step starts in backend/
+    steps:
+      - uses: actions/checkout@v7 # download the repo's code
+      - uses: actions/setup-python@v7 # install Python
+        with:
+          python-version: "3.13"
+          cache: pip # reuse downloaded packages between runs (faster)
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+
+  # ---------- Frontend: lint and build (runs at the same time as backend) ----------
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7 # install Node.js
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # "npm ci" installs exactly the versions in package-lock.json (the right command for CI)
+      - run: npm ci
+      # --deny-warnings: fail on warnings too, so lint really "reports nothing"
+      - run: npm run lint -- --deny-warnings
+      - run: npm run build

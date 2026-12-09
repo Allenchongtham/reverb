@@ -11,6 +11,7 @@ and keep a "Brain" of one-line notes on everything you've learned.
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-database-003B57?logo=sqlite&logoColor=white)
+[![CI](https://github.com/Allenchongtham/reverb/actions/workflows/ci.yml/badge.svg)](https://github.com/Allenchongtham/reverb/actions/workflows/ci.yml)
 
 </div>
 
@@ -84,7 +85,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 - **Frontend**: React, Vite, Tailwind CSS, lucide icons
 - **Backend**: Python, Flask
 - **Database**: SQLite with SQLAlchemy
-- **Quality**: pytest (backend tests), oxlint (frontend lint)
+- **Quality**: pytest (backend tests), oxlint (frontend lint), GitHub Actions (runs both, plus the build, on every push and pull request)
 
 ---
 
@@ -259,6 +260,7 @@ Base URL `http://localhost:5000`. JSON in and out. Errors return `{"error": "mes
 
 ```
 reverb/
+├── .github/workflows/ci.yml    CI: tests, lint and build on every push and pull request
 ├── backend/
 │   ├── app.py                  Flask app: startup update, repeat reset, all routes
 │   ├── models.py               Task, Subtask, BrainNote
@@ -302,7 +304,7 @@ pytest                                # or "pytest -v" to list every test
 
 ## Development
 
-- **One feature per branch**: each feature is built on its own branch and merged into `main` through a pull request.
+- **One feature per branch**: each feature is built on its own branch, pushed, and opened as a pull request. It's merged into `main` once CI (tests, lint and build) passes.
 - **Beginner-friendly code**: this is also a learning project, so the code is kept simple and commented, with new ideas explained where they first appear.
 - **Lint before committing**: `npm run lint` should report nothing.
 - **Test on throwaway data**: the pytest tests use an in-memory database. For checking the interface, run a copy of the backend on another port with its own database and click through the app by hand. Playwright has been used for this from a separate scratch folder, but it isn't part of this project. Your own `instance/todo.db` is never touched.
