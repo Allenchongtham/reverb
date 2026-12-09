@@ -31,6 +31,10 @@ import useFocusTimer from './useFocusTimer'
 // How long the cat shows a short message like "Saved to your Brain!" (ms)
 const FLASH_DURATION = 3000
 
+// Display name used until you set your own on the Settings page.
+// Empty = "no name yet", so nobody gets someone else's name by default.
+const DEFAULT_NAME = ''
+
 export default function App() {
   // All tasks from both panels live here, in the top component, because
   // several parts need them: both panels, the progress card, and later the mascot.
@@ -40,7 +44,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [page, setPage] = useState('home') // 'home' | 'calendar' | 'brain' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
-  const [userName, setUserName] = useState(() => loadText('userName', 'Allen') || 'Allen')
+  const [userName, setUserName] = useState(() => loadText('userName', DEFAULT_NAME))
   const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
   const [brainGroups, setBrainGroups] = useState([]) // notes grouped by topic
   const [teachTask, setTeachTask] = useState(null) // task the "What did you learn?" pop-up is for
@@ -178,7 +182,7 @@ export default function App() {
   }
 
   function handleSaveName(name) {
-    const finalName = name || 'Allen'
+    const finalName = name || DEFAULT_NAME
     setUserName(finalName)
     saveText('userName', finalName)
   }

@@ -111,9 +111,9 @@ The database (`backend/instance/todo.db`) is created on the first run. When a ne
 Both servers must be running, because the Vite dev server forwards every `/api/...` request to Flask.
 
 ```bash
-# Terminal 1: API on http://localhost:5000 (debug mode, auto-reload)
+# Terminal 1: API on http://localhost:5000
 cd backend && source venv/bin/activate
-python app.py
+FLASK_DEBUG=1 python app.py   # debug mode + auto-reload; plain "python app.py" runs with debug off
 
 # Terminal 2: app on http://localhost:5173
 cd frontend
@@ -140,6 +140,7 @@ reverb has no config file. Settings are either changed in the app (and remembere
 | Focus length | `[−] 25 min [+]` under the timer | 1 to 180 minutes, default 25. Saved as `localStorage.focusMinutes` |
 | Display name | Settings page | Saved as `localStorage.userName` |
 | Backend port | `backend/app.py` → `app.run(port=5000)` | If you change it, change the proxy target too |
+| Debug mode | `FLASK_DEBUG=1` environment variable | Off by default. Turns on auto-reload and detailed error pages. Never use it on a hosted server |
 | Database path | `backend/app.py` → `SQLALCHEMY_DATABASE_URI` | Default `sqlite:///todo.db`, stored in `backend/instance/`. The `REVERB_DATABASE_URI` environment variable overrides it (the tests use this) |
 | API proxy | `frontend/vite.config.js` → `server.proxy` | Forwards `/api/*` from the dev server to Flask |
 

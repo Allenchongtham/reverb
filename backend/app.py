@@ -10,7 +10,6 @@ from datetime import date, timedelta, timezone
 
 from flask import Flask, jsonify, request
 from sqlalchemy import inspect, text
-from flask_cors import CORS
 
 from models import BrainNote, Subtask, Task, db, utc_now
 
@@ -23,9 +22,6 @@ app = Flask(__name__)
 # The tests set REVERB_DATABASE_URI to a temporary in-memory database instead,
 # so they never touch your real todo.db. Normally it isn't set and todo.db is used.
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("REVERB_DATABASE_URI", "sqlite:///todo.db")
-
-# CORS lets the React dev server (a different port) call this API from the browser.
-CORS(app)
 
 db.init_app(app)
 
@@ -333,5 +329,8 @@ def delete_brain_note(note_id):
 
 
 if __name__ == "__main__":
-    # debug=True auto-reloads the server when you save a file.
-    app.run(debug=True, port=5000)
+    # Debug mode auto-reloads the server when you save a file and shows detailed
+    # error pages. Those pages let anyone who can open them run Python code, so
+    # debug is OFF unless you turn it on yourself:  FLASK_DEBUG=1 python app.py
+    debug = os.environ.get("FLASK_DEBUG") == "1"
+    app.run(debug=debug, port=5000)
