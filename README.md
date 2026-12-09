@@ -272,6 +272,7 @@ reverb/
 │       └── pages/              Calendar, Brain, Settings, About
 ├── docs/
 │   └── architecture.png        architecture diagram
+├── LICENSE                     MIT license
 └── README.md
 ```
 
@@ -310,3 +311,9 @@ Smaller ideas:
 - Greet the user by their display name
 - Keep Spin Wheel labels from appearing upside down
 - Keep the sky decorations clear of page headers on narrow laptop screens
+
+---
+
+## License
+
+reverb is released under the [MIT License](LICENSE): you're free to use, change and share it, as long as the license notice is kept.
