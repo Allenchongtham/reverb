@@ -9,18 +9,10 @@ A "fixture" is a piece of setup that pytest runs for you before each test
 (and cleans up after), so every test starts from the same known state.
 """
 
-import os
+import pytest
 
-# Point the app at a temporary database that lives only in memory.
-# This MUST happen before "import app", because app.py reads it on import.
-# "sqlite://" (with nothing after it) means "an in-memory SQLite database",
-# so your real backend/instance/todo.db is never opened.
-os.environ["REVERB_DATABASE_URI"] = "sqlite://"
-
-import pytest  # noqa: E402  (imported after setting the variable on purpose)
-
-from app import app as flask_app  # noqa: E402
-from models import db  # noqa: E402
+from app import create_app
+from models import db
 
 
 @pytest.fixture
@@ -29,13 +21,19 @@ def client():
     A fake browser for the API. client.get("/api/tasks") calls the route
     directly, without starting a real server.
 
-    Every test gets a brand-new, empty database: the tables are created
-    before the test and dropped after it, so tests can't affect each other.
+    Every test gets a brand-new app with its own empty database.
+    "sqlite://" (with nothing after it) means "an in-memory SQLite database",
+    so your real backend/instance/todo.db is never opened.
     """
-    flask_app.config["TESTING"] = True  # show real errors instead of a generic 500 page
-    with flask_app.app_context():
-        db.create_all()
-        yield flask_app.test_client()  # the test runs here
+    app = create_app(
+        {
+            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+            "TESTING": True,  # show real errors instead of a generic 500 page
+        }
+    )
+    # The app context lets tests use the database directly (see test_repeating.py)
+    with app.app_context():
+        yield app.test_client()  # the test runs here
         db.session.remove()
         db.drop_all()
 
