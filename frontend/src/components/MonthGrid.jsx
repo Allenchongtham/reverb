@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { dayName, toISODate, todayISO } from '../dates'
+import { dayName, toISODate, todayISO } from '../lib/dates'
 
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] // weeks start on Monday
 

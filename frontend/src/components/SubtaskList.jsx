@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Plus, X } from 'lucide-react'
 import { useState } from 'react'
-import useRevealOnOpen from '../useRevealOnOpen'
+import useRevealOnOpen from '../hooks/useRevealOnOpen'
 
 // The checklist that opens under a task: its smaller steps, each with a
 // checkbox and a remove button, plus a box to add another step.

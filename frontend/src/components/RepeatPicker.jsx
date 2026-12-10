@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import { DAY_NAMES, EVERY_DAY, WEEKDAYS, WEEKENDS, sameDays } from '../repeat'
-import useRevealOnOpen from '../useRevealOnOpen'
+import { DAY_NAMES, EVERY_DAY, WEEKDAYS, WEEKENDS, sameDays } from '../lib/repeat'
+import useRevealOnOpen from '../hooks/useRevealOnOpen'
 
 // Quick choices shown above the day buttons
 const PRESETS = [

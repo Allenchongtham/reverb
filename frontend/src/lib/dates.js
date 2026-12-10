@@ -20,6 +20,12 @@ export function todayISO() {
   return toISODate(new Date())
 }
 
+// True if a timestamp from the API (like "2026-11-21T10:30:00Z", in UTC) falls
+// on today in local time. Used for "finished today" (e.g. by the cat's mood).
+export function isToday(isoString) {
+  return new Date(isoString).toDateString() === new Date().toDateString()
+}
+
 // Our weekday numbering, like the backend: 0 = Monday ... 6 = Sunday
 export function weekdayOfISO(text) {
   return (parseISODate(text).getDay() + 6) % 7

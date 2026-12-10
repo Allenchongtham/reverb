@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react'
-import { dayName, isFutureTask } from '../dates'
+import { dayName, isFutureTask } from '../lib/dates'
 
 // "Upcoming" summary card on the Home page: how many tasks are planned for
 // later days and which one is next, with a button to the Calendar page.

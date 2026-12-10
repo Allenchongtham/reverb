@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
-import { addDays, formatDay, nextMonday, nextWeekend, todayISO } from '../dates'
-import useRevealOnOpen from '../useRevealOnOpen'
+import { addDays, formatDay, nextMonday, nextWeekend, todayISO } from '../lib/dates'
+import useRevealOnOpen from '../hooks/useRevealOnOpen'
 import MonthGrid from './MonthGrid'
 
 // Opens under a task to move it to a later day ("snooze" it). The task then

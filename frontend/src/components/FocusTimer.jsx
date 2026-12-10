@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { MAX_MINUTES, MIN_MINUTES } from '../useFocusTimer'
+import { MAX_MINUTES, MIN_MINUTES } from '../hooks/useFocusTimer'
 
 const RADIUS = 50
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS

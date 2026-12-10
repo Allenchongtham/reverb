@@ -1,15 +1,11 @@
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
+import { isToday } from '../lib/dates'
 
 // ---------------------------------------------------------------------------
 // Mood logic
 // ---------------------------------------------------------------------------
-
-// True if an ISO date string (like "2026-11-21T10:30:00Z") is today in local time
-function isToday(isoString) {
-  return new Date(isoString).toDateString() === new Date().toDateString()
-}
 
 // "Today's tasks" = everything still to do, plus anything finished today.
 // Tasks finished on an earlier day don't count toward today's progress.

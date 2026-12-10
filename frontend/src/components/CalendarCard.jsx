@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Plus, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { dayName, todayISO, weekdayOfISO } from '../dates'
+import { dayName, todayISO, weekdayOfISO } from '../lib/dates'
 import MonthGrid from './MonthGrid'
 
 // Everything happening on one day ("2026-11-24"):
