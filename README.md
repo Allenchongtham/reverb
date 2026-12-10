@@ -152,9 +152,9 @@ reverb has no config file. Settings are either changed in the app (and remembere
 | Theme | Sun/moon switch in the app | `light` or `dark`. Saved as `localStorage.theme` and applied before the page draws |
 | Focus length | `[−] 25 min [+]` under the timer | 1 to 180 minutes, default 25. Saved as `localStorage.focusMinutes` |
 | Display name | Settings page | Saved as `localStorage.userName` |
-| Backend port | `backend/app.py` → `app.run(port=5000)` | If you change it, change the proxy target too |
+| Backend port | `backend/app.py` → `create_app().run(..., port=5000)` | If you change it, change the proxy target too |
 | Debug mode | `FLASK_DEBUG=1` environment variable | Off by default. Turns on auto-reload and detailed error pages. Never use it on a hosted server |
-| Database path | `backend/app.py` → `SQLALCHEMY_DATABASE_URI` | Default `sqlite:///todo.db`, stored in `backend/instance/`. The `REVERB_DATABASE_URI` environment variable overrides it (the tests use this) |
+| Database path | `backend/app.py` → `SQLALCHEMY_DATABASE_URI` in `create_app()` | Default `sqlite:///todo.db`, stored in `backend/instance/`. Pass a different one to `create_app()` to override it (the tests use an in-memory database) |
 | API proxy | `frontend/vite.config.js` → `server.proxy` | Forwards `/api/*` from the dev server to Flask |
 
 Settings saved in the browser belong to that browser only. Clearing site data resets them.
@@ -262,7 +262,11 @@ Base URL `http://localhost:5000`. JSON in and out. Errors return `{"error": "mes
 reverb/
 ├── .github/workflows/ci.yml    CI: tests, lint and build on every push and pull request
 ├── backend/
-│   ├── app.py                  Flask app: startup update, repeat reset, all routes
+│   ├── app.py                  create_app(): builds the app, plugs in the routes, updates the database
+│   ├── tasks.py                task routes, repeating tasks and due dates (a Blueprint)
+│   ├── subtasks.py             checklist step routes (a Blueprint)
+│   ├── brain.py                Brain note routes (a Blueprint)
+│   ├── helpers.py              error() helper shared by the routes
 │   ├── models.py               Task, Subtask, BrainNote
 │   ├── requirements.txt
 │   ├── requirements-dev.txt    adds pytest, for running the tests
