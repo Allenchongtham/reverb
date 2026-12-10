@@ -1,6 +1,6 @@
 import { ArrowLeft, Brain as BrainIcon, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { topicBadge } from '../topics'
+import { topicBadge } from '../lib/topics'
 
 // "2026-11-21T10:30:00Z" -> "Nov 21, 4:00 PM" (in your local time)
 function formatDate(iso) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { loadText, saveText } from './storage'
+import { loadText, saveText } from '../lib/storage'
 
 // You can choose any whole number of minutes in this range
 export const MIN_MINUTES = 1

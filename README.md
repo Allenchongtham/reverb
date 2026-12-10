@@ -277,15 +277,18 @@ reverb/
 │   ├── index.html              loads the font from Google Fonts, applies the saved theme before React loads
 │   ├── vite.config.js          React and Tailwind plugins, /api proxy to Flask
 │   └── src/
-│       ├── App.jsx             top-level state: tasks, notes, page, theme, timer
-│       ├── api.js              every backend call
+│       ├── App.jsx             connects everything: page, theme, cat messages, notes
 │       ├── index.css           light and dark colour variables, animations
-│       ├── useFocusTimer.js    focus timer hook (based on the end time)
-│       ├── useRevealOnOpen.js  scrolls a just-opened panel into view
-│       ├── dates.js            "Today"/"Tomorrow", next weekend, future and overdue checks
-│       ├── repeat.js           repeat labels ("Weekdays", "Mon, Wed, Fri")
-│       ├── storage.js          safe localStorage helpers
-│       ├── topics.js           topic name → badge colour
+│       ├── hooks/
+│       │   ├── useTasks.js         the task list and every change to it (calls the API)
+│       │   ├── useFocusTimer.js    focus timer (based on the end time)
+│       │   └── useRevealOnOpen.js  scrolls a just-opened panel into view
+│       ├── lib/
+│       │   ├── api.js              every backend call
+│       │   ├── dates.js            "Today"/"Tomorrow", next weekend, future, overdue and "finished today" checks
+│       │   ├── repeat.js           repeat labels ("Weekdays", "Mon, Wed, Fri")
+│       │   ├── storage.js          safe localStorage helpers
+│       │   └── topics.js           topic name → badge colour
 │       ├── components/         lists, task rows, pickers, wheel, timer, cat, sky, cards
 │       └── pages/              Calendar, Brain, Settings, About
 ├── LICENSE                     MIT license
@@ -319,7 +322,7 @@ pytest                                # or "pytest -v" to list every test
 
 Getting reverb onto family phones (iOS and Android) without the app stores is still open. Two options:
 
-1. **Installable web app (PWA) with data on the phone.** Each phone keeps its own data in IndexedDB and works offline. The app is hosted free as static files, and export and import cover moving between devices. Since `api.js` is the only file that talks to the backend, this mostly means rewriting that one file.
+1. **Installable web app (PWA) with data on the phone.** Each phone keeps its own data in IndexedDB and works offline. The app is hosted free as static files, and export and import cover moving between devices. Since `lib/api.js` is the only file that talks to the backend, this mostly means rewriting that one file.
 2. **Hosted Flask backend.** Data syncs across devices, but this needs user accounts, because today everyone would share one task list.
 
 Smaller ideas:

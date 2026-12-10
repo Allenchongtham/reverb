@@ -1,6 +1,6 @@
 import { ArrowLeft, CalendarDays } from 'lucide-react'
 import CalendarCard from '../components/CalendarCard'
-import { isFutureTask } from '../dates'
+import { isFutureTask } from '../lib/dates'
 
 // The Calendar page: plan tasks for the days ahead and see what's on each day.
 // Same top bar style as the Brain page.

@@ -1,16 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  addBrainNote,
-  addSubtask,
-  createTask,
-  deleteBrainNote,
-  deleteSubtask,
-  deleteTask,
-  getBrain,
-  getTasks,
-  updateSubtask,
-  updateTask,
-} from './api'
+import { addBrainNote, deleteBrainNote, getBrain } from './lib/api'
 import BrainCard from './components/BrainCard'
 import DailyPanel from './components/DailyPanel'
 import LearningPanel from './components/LearningPanel'
@@ -24,9 +13,10 @@ import About from './pages/About'
 import Brain from './pages/Brain'
 import Calendar from './pages/Calendar'
 import Settings from './pages/Settings'
-import { loadText, saveText } from './storage'
-import { dayName, isFutureTask } from './dates'
-import useFocusTimer from './useFocusTimer'
+import { loadText, saveText } from './lib/storage'
+import { dayName, isFutureTask } from './lib/dates'
+import useFocusTimer from './hooks/useFocusTimer'
+import useTasks from './hooks/useTasks'
 
 // How long the cat shows a short message like "Saved to your Brain!" (ms)
 const FLASH_DURATION = 3000
@@ -36,12 +26,10 @@ const FLASH_DURATION = 3000
 const DEFAULT_NAME = ''
 
 export default function App() {
-  // All tasks from both panels live here, in the top component, because
-  // several parts need them: both panels, the progress card, and later the mascot.
-  // This is called "lifting state up".
-  const [tasks, setTasks] = useState([])
-  const [ready, setReady] = useState(false) // true once tasks have loaded
-  const [error, setError] = useState('')
+  // All tasks from both panels, loaded and changed through useTasks().
+  // They live here, in the top component, because several parts need them:
+  // both panels, the cat, the cards and the calendar ("lifting state up").
+  const { tasks, ready, error, setError, add, change, remove, subtasks } = useTasks()
   const [page, setPage] = useState('home') // 'home' | 'calendar' | 'brain' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
   const [userName, setUserName] = useState(() => loadText('userName', DEFAULT_NAME))
@@ -69,17 +57,11 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [page])
 
-  // Load every task and Brain note once when the app starts
+  // Load the Brain notes once when the app starts (useTasks loads the tasks)
   useEffect(() => {
-    getTasks()
-      .then((loaded) => {
-        setTasks(loaded)
-        setReady(true)
-      })
-      .catch(() => setError("Couldn't reach the server. Is Flask running?"))
     getBrain()
       .then(setBrainGroups)
-      .catch(() => {}) // the tasks request above already shows the error
+      .catch(() => {}) // the tasks request already shows the error
   }, [])
 
   // Clear the cat's short message after a few seconds
@@ -89,54 +71,18 @@ export default function App() {
     return () => clearTimeout(id)
   }, [flash])
 
-  // The handlers below call the API, then update the list.
-  // `setTasks((prev) => ...)` passes a function that receives the *latest*
-  // list. That's safer than using `tasks` directly when updates happen fast.
+  // useTasks() saves the change; these add what else should happen in the app.
 
-  // Returns true/false so the panel knows whether to clear its input box
-  async function handleAdd(newTask) {
-    try {
-      const task = await createTask(newTask)
-      setTasks((prev) => [task, ...prev]) // newest first, same as the API
-      setError('')
-      return true
-    } catch (err) {
-      setError(err.message)
-      return false
-    }
-  }
-
+  // Returns true/false so callers (like snooze) know whether it worked
   async function handleChange(id, changes) {
-    try {
-      const updated = await updateTask(id, changes)
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)))
-
-      // A learning task was just finished: stop its timer and ask what you learned
-      if (updated.panel === 'learning' && changes.done === true) {
-        if (timer.task?.id === id) timer.stop()
-        setTeachTask(updated)
-      }
-      return true
-    } catch (err) {
-      setError(err.message)
-      return false
+    const updated = await change(id, changes)
+    if (!updated) return false
+    // A learning task was just finished: stop its timer and ask what you learned
+    if (updated.panel === 'learning' && changes.done === true) {
+      if (timer.task?.id === id) timer.stop()
+      setTeachTask(updated)
     }
-  }
-
-  // Subtasks: the API sends back the whole updated task, so we swap it into the list.
-  // `action` is a function that calls the API, e.g. () => addSubtask(5, 'Research')
-  async function handleSubtask(action) {
-    try {
-      const updated = await action()
-      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-  const subtaskHandlers = {
-    add: (taskId, title) => handleSubtask(() => addSubtask(taskId, title)),
-    update: (id, changes) => handleSubtask(() => updateSubtask(id, changes)),
-    remove: (id) => handleSubtask(() => deleteSubtask(id)),
+    return true
   }
 
   // Snooze: move a task to a later day (or remove its date when `date` is null).
@@ -150,13 +96,8 @@ export default function App() {
   }
 
   async function handleDelete(id) {
-    try {
-      await deleteTask(id)
-      setTasks((prev) => prev.filter((t) => t.id !== id))
-      if (timer.task?.id === id) timer.stop() // don't keep timing a deleted task
-    } catch (err) {
-      setError(err.message)
-    }
+    const deleted = await remove(id)
+    if (deleted && timer.task?.id === id) timer.stop() // don't keep timing a deleted task
   }
 
   // Save the "What did you learn?" note, refresh the Brain, and let the cat say thanks
@@ -208,7 +149,7 @@ export default function App() {
   const countDone = (list) => list.filter((t) => t.done).length
 
   // Both panels get the same handlers
-  const handlers = { onAdd: handleAdd, onChange: handleChange, onDelete: handleDelete, onSubtask: subtaskHandlers, onSnooze: handleSnooze }
+  const handlers = { onAdd: add, onChange: handleChange, onDelete: handleDelete, onSubtask: subtasks, onSnooze: handleSnooze }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -236,7 +177,7 @@ export default function App() {
           {page === 'calendar' && (
             <Calendar
               tasks={tasks}
-              onAdd={handleAdd}
+              onAdd={add}
               onChange={handleChange}
               onDelete={handleDelete}
               onBack={() => setPage('home')}
