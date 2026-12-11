@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { addBrainNote, deleteBrainNote, getBrain } from './lib/api'
 import BrainCard from './components/BrainCard'
 import DailyPanel from './components/DailyPanel'
@@ -30,7 +31,6 @@ export default function App() {
   // They live here, in the top component, because several parts need them:
   // both panels, the cat, the cards and the calendar ("lifting state up").
   const { tasks, ready, error, setError, add, change, remove, subtasks } = useTasks()
-  const [page, setPage] = useState('home') // 'home' | 'calendar' | 'brain' | 'settings' | 'about'
   const [mobileTab, setMobileTab] = useState('daily') // which panel phones show
   const [userName, setUserName] = useState(() => loadText('userName', DEFAULT_NAME))
   const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
@@ -39,6 +39,12 @@ export default function App() {
   const [flash, setFlash] = useState(null) // short message for the cat to say
   // 'dark' or 'light'. index.html already set it on <html> from last time, so start from that.
   const [theme, setTheme] = useState(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+
+  // Which page we're on comes from the address bar (like /calendar), not from
+  // state, so the back button and links work. navigate('/brain') opens a page.
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const goHome = () => navigate('/')
 
   // The focus timer lives here (not in the Learning panel) so it keeps
   // running when you switch to another page. When time's up, ask what you learned.
@@ -55,7 +61,7 @@ export default function App() {
   // bar after scrolling down)
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [page])
+  }, [pathname])
 
   // Load the Brain notes once when the app starts (useTasks loads the tasks)
   useEffect(() => {
@@ -151,9 +157,62 @@ export default function App() {
   // Both panels get the same handlers
   const handlers = { onAdd: add, onChange: handleChange, onDelete: handleDelete, onSubtask: subtasks, onSnooze: handleSnooze }
 
+  // The Home page: both panels, the cat and the summary cards
+  const homePage = (
+    <>
+      {/* Phone-only tabs to switch panels (hidden on large screens) */}
+      <div className="my-4 grid grid-cols-2 rounded-2xl border border-tabs-border bg-tabs p-1.5 lg:hidden">
+        <button
+          onClick={() => setMobileTab('daily')}
+          className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition-all ${
+            mobileTab === 'daily' ? 'bg-amber text-on-amber shadow' : 'text-tab-idle'
+          }`}
+        >
+          Daily ({countDone(dailyTasks)}/{dailyTasks.length})
+        </button>
+        <button
+          onClick={() => setMobileTab('learning')}
+          className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition-all ${
+            mobileTab === 'learning' ? 'bg-violet text-white shadow' : 'text-tab-idle'
+          }`}
+        >
+          Learning ({countDone(learningTasks)}/{learningTasks.length})
+        </button>
+      </div>
+
+      {/* The cat sits on top of the panels and reacts to today's progress */}
+      <Mascot tasks={currentTasks} ready={ready} announcement={announcement} />
+
+      {/* Two panels: side by side on large screens, one at a time on phones */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div className={`${mobileTab === 'daily' ? 'block' : 'hidden'} lg:block`}>
+          <DailyPanel
+            tasks={dailyTasks}
+            pickedTask={pickedTask}
+            onPick={(task) => setPickedId(task.id)}
+            {...handlers}
+          />
+        </div>
+        <div className={`${mobileTab === 'learning' ? 'block' : 'hidden'} lg:block`}>
+          <LearningPanel tasks={learningTasks} timer={timer} {...handlers} />
+        </div>
+      </div>
+
+      {/* Summary cards */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <ProgressCard tasks={currentTasks} />
+        <BrainCard groups={brainGroups} onOpen={() => navigate('/brain')} />
+        {/* What's planned next, with a shortcut to the Calendar page */}
+        <div className="lg:col-span-2">
+          <UpcomingCard tasks={tasks} onOpen={() => navigate('/calendar')} />
+        </div>
+      </div>
+    </>
+  )
+
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar page={page} setPage={setPage} noteCount={noteCount} theme={theme} setTheme={setTheme} />
+      <Sidebar noteCount={noteCount} theme={theme} setTheme={setTheme} />
 
       {/* pb-28 on phones: room for the bottom tab bar, so it never covers the end of a page */}
       <main className="relative flex-1 overflow-y-auto px-4 pt-6 pb-28 sm:px-8 sm:pt-8 md:pb-8 lg:px-10">
@@ -168,75 +227,18 @@ export default function App() {
             </p>
           )}
 
-          {page === 'settings' && (
-            <Settings userName={userName} onSave={handleSaveName} onDone={() => setPage('home')} />
-          )}
-
-          {page === 'about' && <About onDone={() => setPage('home')} />}
-
-          {page === 'calendar' && (
-            <Calendar
-              tasks={tasks}
-              onAdd={add}
-              onChange={handleChange}
-              onDelete={handleDelete}
-              onBack={() => setPage('home')}
+          {/* Show the page that matches the address. Unknown addresses go home. */}
+          <Routes>
+            <Route path="/" element={homePage} />
+            <Route
+              path="/calendar"
+              element={<Calendar tasks={tasks} onAdd={add} onChange={handleChange} onDelete={handleDelete} onBack={goHome} />}
             />
-          )}
-
-          {page === 'brain' && <Brain groups={brainGroups} onDelete={handleDeleteNote} onBack={() => setPage('home')} />}
-
-          {page === 'home' && (
-            <>
-              {/* Phone-only tabs to switch panels (hidden on large screens) */}
-              <div className="my-4 grid grid-cols-2 rounded-2xl border border-tabs-border bg-tabs p-1.5 lg:hidden">
-                <button
-                  onClick={() => setMobileTab('daily')}
-                  className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition-all ${
-                    mobileTab === 'daily' ? 'bg-amber text-on-amber shadow' : 'text-tab-idle'
-                  }`}
-                >
-                  Daily ({countDone(dailyTasks)}/{dailyTasks.length})
-                </button>
-                <button
-                  onClick={() => setMobileTab('learning')}
-                  className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition-all ${
-                    mobileTab === 'learning' ? 'bg-violet text-white shadow' : 'text-tab-idle'
-                  }`}
-                >
-                  Learning ({countDone(learningTasks)}/{learningTasks.length})
-                </button>
-              </div>
-
-              {/* The cat sits on top of the panels and reacts to today's progress */}
-              <Mascot tasks={currentTasks} ready={ready} announcement={announcement} />
-
-              {/* Two panels: side by side on large screens, one at a time on phones */}
-              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-                <div className={`${mobileTab === 'daily' ? 'block' : 'hidden'} lg:block`}>
-                  <DailyPanel
-                    tasks={dailyTasks}
-                    pickedTask={pickedTask}
-                    onPick={(task) => setPickedId(task.id)}
-                    {...handlers}
-                  />
-                </div>
-                <div className={`${mobileTab === 'learning' ? 'block' : 'hidden'} lg:block`}>
-                  <LearningPanel tasks={learningTasks} timer={timer} {...handlers} />
-                </div>
-              </div>
-
-              {/* Summary cards */}
-              <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <ProgressCard tasks={currentTasks} />
-                <BrainCard groups={brainGroups} onOpen={() => setPage('brain')} />
-                {/* What's planned next, with a shortcut to the Calendar page */}
-                <div className="lg:col-span-2">
-                  <UpcomingCard tasks={tasks} onOpen={() => setPage('calendar')} />
-                </div>
-              </div>
-            </>
-          )}
+            <Route path="/brain" element={<Brain groups={brainGroups} onDelete={handleDeleteNote} onBack={goHome} />} />
+            <Route path="/settings" element={<Settings userName={userName} onSave={handleSaveName} onDone={goHome} />} />
+            <Route path="/about" element={<About onDone={goHome} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </div>
       </main>
 
