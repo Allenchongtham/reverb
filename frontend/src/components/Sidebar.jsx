@@ -1,13 +1,15 @@
 import { Brain, CalendarDays, Home, Info, Moon, Settings, Sun } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
 
-// The pages you can switch between (used by the sidebar and the phone tab bar)
+// The pages you can switch between (used by the sidebar and the phone tab bar).
+// `to` is the page's address, e.g. /calendar.
 function navItems(noteCount) {
   return [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-    { id: 'brain', label: 'Brain', icon: Brain, count: noteCount },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'about', label: 'About', icon: Info },
+    { to: '/', label: 'Home', icon: Home },
+    { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    { to: '/brain', label: 'Brain', icon: Brain, count: noteCount },
+    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/about', label: 'About', icon: Info },
   ]
 }
 
@@ -18,14 +20,19 @@ function navItems(noteCount) {
 // `noteCount` is shown as a little badge on "Brain".
 // `theme` / `setTheme`: the sun/moon switch ('dark' or 'light').
 // The navigation stays dark in both themes.
-export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
+//
+// The links are NavLinks: real links (so you can open one in a new tab) that
+// know whether they point at the page you're on. They pass `isActive` to
+// their className function and set aria-current="page" for screen readers.
+// `end` on Home makes "/" match only Home, not every address that starts with "/".
+export default function Sidebar({ noteCount, theme, setTheme }) {
   const items = navItems(noteCount)
 
   return (
     <>
       {/* ---------- Phones: slim top bar ---------- */}
       <header className="flex items-center justify-between border-b border-sidebar-border bg-sidebar px-4 py-2.5 text-white md:hidden">
-        <Logo onClick={() => setPage('home')} small />
+        <Logo small />
         <ThemeToggle theme={theme} setTheme={setTheme} small />
       </header>
 
@@ -37,27 +44,35 @@ export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
       >
         {items.map((item) => {
           const Icon = item.icon
-          const active = page === item.id
           return (
-            <button
-              key={item.id}
-              onClick={() => setPage(item.id)}
-              aria-current={active ? 'page' : undefined}
-              className={`relative flex cursor-pointer flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-bold transition-colors ${
-                active ? 'text-white' : 'text-[#B2A9D9]'
-              }`}
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `relative flex cursor-pointer flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] font-bold transition-colors ${
+                  isActive ? 'text-white' : 'text-[#B2A9D9]'
+                }`
+              }
             >
-              {/* The active tab's icon sits in a small violet pill */}
-              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-violet' : ''}`}>
-                <Icon className="size-4.5" />
-              </span>
-              {item.label}
-              {item.count > 0 && (
-                <span className="absolute top-0 right-[calc(50%-1.4rem)] min-w-4 rounded-full bg-amber px-1 text-[9px] leading-4 font-extrabold text-on-amber">
-                  {item.count}
-                </span>
+              {/* Children can be a function too, to get `isActive` here */}
+              {({ isActive }) => (
+                <>
+                  {/* The active tab's icon sits in a small violet pill */}
+                  <span
+                    className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-violet' : ''}`}
+                  >
+                    <Icon className="size-4.5" />
+                  </span>
+                  {item.label}
+                  {item.count > 0 && (
+                    <span className="absolute top-0 right-[calc(50%-1.4rem)] min-w-4 rounded-full bg-amber px-1 text-[9px] leading-4 font-extrabold text-on-amber">
+                      {item.count}
+                    </span>
+                  )}
+                </>
               )}
-            </button>
+            </NavLink>
           )
         })}
       </nav>
@@ -74,7 +89,7 @@ export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
         </svg>
 
         <div className="mt-2">
-          <Logo onClick={() => setPage('home')} />
+          <Logo />
         </div>
 
         {/* Navigation links */}
@@ -83,17 +98,18 @@ export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
             // A component stored in a variable must start with a capital letter
             // so React treats <Icon /> as a component, not an HTML tag.
             const Icon = item.icon
-            const active = page === item.id
             return (
-              <button
-                key={item.id}
-                onClick={() => setPage(item.id)}
-                aria-current={active ? 'page' : undefined}
-                className={`flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-bold transition-all ${
-                  active
-                    ? 'border border-[#52468C] bg-[#362E5E] text-white shadow-sm'
-                    : 'border border-transparent text-[#B2A9D9] hover:bg-white/5 hover:text-white'
-                }`}
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-bold transition-all ${
+                    isActive
+                      ? 'border border-[#52468C] bg-[#362E5E] text-white shadow-sm'
+                      : 'border border-transparent text-[#B2A9D9] hover:bg-white/5 hover:text-white'
+                  }`
+                }
               >
                 <Icon className="size-4" />
                 <span>{item.label}</span>
@@ -102,7 +118,7 @@ export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
                     {item.count}
                   </span>
                 )}
-              </button>
+              </NavLink>
             )
           })}
         </nav>
@@ -123,11 +139,11 @@ export default function Sidebar({ page, setPage, noteCount, theme, setTheme }) {
   )
 }
 
-// Cat-ears logo + "reverb". `small`: the compact phone version, side by side.
-function Logo({ onClick, small = false }) {
+// Cat-ears logo + "reverb", linking to Home. `small`: the compact phone version, side by side.
+function Logo({ small = false }) {
   return (
-    <button
-      onClick={onClick}
+    <Link
+      to="/"
       className={`group relative z-10 flex cursor-pointer items-center ${small ? 'gap-2' : 'flex-col gap-2.5'}`}
     >
       <div
@@ -146,7 +162,7 @@ function Logo({ onClick, small = false }) {
         </svg>
       </div>
       <span className={`font-extrabold tracking-tight ${small ? 'text-lg' : 'text-xl'}`}>reverb</span>
-    </button>
+    </Link>
   )
 }
 

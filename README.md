@@ -82,7 +82,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 
 ## Tech stack
 
-- **Frontend**: React, Vite, Tailwind CSS, lucide icons
+- **Frontend**: React, React Router, Vite, Tailwind CSS, lucide icons
 - **Backend**: Python, Flask
 - **Database**: SQLite with SQLAlchemy
 - **Quality**: pytest (backend tests), oxlint (frontend lint), GitHub Actions (runs both, plus the build, on every push and pull request)
@@ -92,7 +92,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 ## Requirements
 
 - Python 3.10+ (developed on 3.13)
-- Node.js 20.19+ or 22.12+, and npm (developed on Node 24)
+- Node.js 22.22+, and npm (developed on Node 24)
 
 ---
 
@@ -189,6 +189,8 @@ On a computer, the buttons appear when you hover over a task. On a phone, they'r
 | **Settings** | Your display name |
 | **About** | About the project |
 
+Each page has its own address (`/`, `/calendar`, `/brain`, `/settings`, `/about`), so the browser's back button works and a page can be bookmarked or shared. Any other address goes to Home.
+
 On a computer, pages are linked from the sidebar. On a phone, a slim top bar holds the logo and theme switch, and a bottom tab bar holds the page links.
 
 ### Look and feel
@@ -277,7 +279,8 @@ reverb/
 │   ├── index.html              loads the font from Google Fonts, applies the saved theme before React loads
 │   ├── vite.config.js          React and Tailwind plugins, /api proxy to Flask
 │   └── src/
-│       ├── App.jsx             connects everything: page, theme, cat messages, notes
+│       ├── main.jsx            starts React inside the router
+│       ├── App.jsx             connects everything: page routes, theme, cat messages, notes
 │       ├── index.css           light and dark colour variables, animations
 │       ├── hooks/
 │       │   ├── useTasks.js         the task list and every change to it (calls the API)
@@ -322,7 +325,7 @@ pytest                                # or "pytest -v" to list every test
 
 Getting reverb onto family phones (iOS and Android) without the app stores is still open. Two options:
 
-1. **Installable web app (PWA) with data on the phone.** Each phone keeps its own data in IndexedDB and works offline. The app is hosted free as static files, and export and import cover moving between devices. Since `lib/api.js` is the only file that talks to the backend, this mostly means rewriting that one file.
+1. **Installable web app (PWA) with data on the phone.** Each phone keeps its own data in IndexedDB and works offline. The app is hosted free as static files (the host must answer every page address, such as `/calendar`, with `index.html`), and export and import cover moving between devices. Since `lib/api.js` is the only file that talks to the backend, this mostly means rewriting that one file.
 2. **Hosted Flask backend.** Data syncs across devices, but this needs user accounts, because today everyone would share one task list.
 
 Smaller ideas:
