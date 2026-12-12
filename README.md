@@ -146,8 +146,15 @@ Other frontend commands:
 ```bash
 npm run lint       # check the code with oxlint (should report nothing)
 npm run build      # production build into frontend/dist/
-npm run preview    # serve the production build locally
+npm run preview    # serve the last build locally
+npm run build:demo # build the live demo version (see below)
 ```
+
+### Demo mode
+
+The demo version runs in the browser alone, with no Flask and no SQLite, so it can be hosted free as static files. `src/lib/demoServer.js` answers the same requests as the Flask routes and keeps the data in the visitor's own `localStorage`, starting with a few sample tasks. Each visitor has a private copy, and clearing site data resets it. The normal app doesn't include this file.
+
+To host it on Vercel, import the repo and set the **Root Directory** to `frontend`. `frontend/vercel.json` does the rest.
 
 ---
 
@@ -286,6 +293,7 @@ reverb/
 ├── frontend/
 │   ├── index.html              loads the font from Google Fonts, applies the saved theme before React loads
 │   ├── vite.config.js          React and Tailwind plugins, /api proxy to Flask
+│   ├── vercel.json             hosting settings for the live demo
 │   └── src/
 │       ├── main.jsx            starts React inside the router
 │       ├── App.jsx             connects everything: page routes, theme, cat messages, notes
@@ -296,6 +304,7 @@ reverb/
 │       │   └── useRevealOnOpen.js  scrolls a just-opened panel into view
 │       ├── lib/
 │       │   ├── api.js              every backend call
+│       │   ├── demoServer.js       stands in for Flask in the live demo only
 │       │   ├── dates.js            "Today"/"Tomorrow", next weekend, future, overdue and "finished today" checks
 │       │   ├── repeat.js           repeat labels ("Weekdays", "Mon, Wed, Fri")
 │       │   ├── storage.js          safe localStorage helpers
@@ -332,12 +341,7 @@ pytest                                # or "pytest -v" to list every test
 
 ## Roadmap
 
-Getting reverb onto family phones (iOS and Android) without the app stores is still open. Two options:
-
-1. **Installable web app (PWA) with data on the phone.** Each phone keeps its own data in IndexedDB and works offline. The app is hosted free as static files (the host must answer every page address, such as `/calendar`, with `index.html`), and export and import cover moving between devices. Since `lib/api.js` is the only file that talks to the backend, this mostly means rewriting that one file.
-2. **Hosted Flask backend.** Data syncs across devices, but this needs user accounts, because today everyone would share one task list.
-
-Smaller ideas:
+reverb is meant to run on your own computer. Ideas for later:
 
 - Greet the user by their display name
 - Keep Spin Wheel labels from appearing upside down

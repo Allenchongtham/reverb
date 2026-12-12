@@ -1,8 +1,10 @@
 // All the calls to the Flask API live in this one file,
 // so components don't need to know URLs or fetch details.
 
+import { demoRequest } from './demoServer'
+
 // Shared helper: sends a request and returns the JSON (or throws on error).
-async function request(url, options = {}) {
+async function flaskRequest(url, options = {}) {
   const response = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -15,6 +17,10 @@ async function request(url, options = {}) {
   // 204 "No Content" (after a delete) has no body to read
   return response.status === 204 ? null : response.json()
 }
+
+// The live demo has no Flask, so there a pretend server in the browser answers
+// instead. MODE is 'demo' only when Vite runs with "--mode demo" (see package.json).
+const request = import.meta.env.MODE === 'demo' ? demoRequest : flaskRequest
 
 // Get all tasks, or only one panel's tasks if `panel` is given
 export function getTasks(panel) {
