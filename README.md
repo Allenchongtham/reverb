@@ -7,6 +7,10 @@
 Split your day into **Daily** chores and **Learning** study, focus with a timer,<br/>
 and keep a "Brain" of one-line notes on everything you've learned.
 
+### [▶ Try the live demo](https://reverb-sepia.vercel.app)
+
+No sign-up or install. Your tasks stay in your own browser.
+
 ![Python](https://img.shields.io/badge/Python-Flask-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white)
@@ -23,7 +27,7 @@ reverb splits your day into two lists: **Daily** for everyday chores and **Learn
 
 Learning tasks run on a focus timer you can set from 1 to 180 minutes. When a session ends, reverb asks what you learned and saves your one-line answer to the **Brain**, grouped by topic. Tasks can repeat, be broken into checklist steps, be planned on a calendar or snoozed to another day. When you can't decide what to do next, a **Spin Wheel** picks a daily task for you.
 
-Everything runs locally. No accounts or API keys are needed. The only outside request is the Plus Jakarta Sans font, loaded from Google Fonts; without internet the app still works, in a fallback font.
+When you run it yourself, everything stays on your computer. No accounts or API keys are needed. The only outside request is the Plus Jakarta Sans font, loaded from Google Fonts; without internet the app still works, in a fallback font.
 
 ---
 
@@ -152,9 +156,9 @@ npm run build:demo # build the live demo version (see below)
 
 ### Demo mode
 
-The demo version runs in the browser alone, with no Flask and no SQLite, so it can be hosted free as static files. `src/lib/demoServer.js` answers the same requests as the Flask routes and keeps the data in the visitor's own `localStorage`, starting with a few sample tasks. Each visitor has a private copy, and clearing site data resets it. The normal app doesn't include this file.
+The [live demo](https://reverb-sepia.vercel.app) is hosted on Vercel, which updates it whenever `main` changes. The demo version runs in the browser alone, with no Flask and no SQLite, so it can be hosted free as static files. `src/lib/demoServer.js` answers the same requests as the Flask routes and keeps the data in the visitor's own `localStorage`, starting with a few sample tasks. Each visitor has a private copy, and clearing site data resets it. The normal app doesn't include this file.
 
-To host it on Vercel, import the repo and set the **Root Directory** to `frontend`. `frontend/vercel.json` does the rest.
+To host your own copy on Vercel, import the repo and set the **Root Directory** to `frontend`. `frontend/vercel.json` does the rest.
 
 ---
 
