@@ -121,7 +121,15 @@ The database (`backend/instance/todo.db`) is created on the first run. When a ne
 
 ## Running the app
 
-Both servers must be running, because the Vite dev server forwards every `/api/...` request to Flask.
+Both servers must be running, because the Vite dev server forwards every `/api/...` request to Flask. After the setup above, one command in the project's root folder starts both:
+
+```bash
+make dev    # then open http://localhost:5173, and press Ctrl+C to stop both
+```
+
+This needs `make` (on Ubuntu or WSL: `sudo apt install make`). The backend runs in debug mode with auto-reload, and you don't need to activate the virtual environment first. `make backend` and `make frontend` start just one.
+
+Without `make`, or on Windows outside WSL, use two terminals:
 
 ```bash
 # Terminal 1: API on http://localhost:5000
@@ -294,6 +302,7 @@ reverb/
 │       │   └── topics.js           topic name → badge colour
 │       ├── components/         lists, task rows, pickers, wheel, timer, cat, sky, cards
 │       └── pages/              Calendar, Brain, Settings, About
+├── Makefile                    "make dev" starts both servers
 ├── LICENSE                     MIT license
 └── README.md
 ```
