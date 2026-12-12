@@ -45,3 +45,4 @@ jobs:
       # --deny-warnings: fail on warnings too, so lint really "reports nothing"
       - run: npm run lint -- --deny-warnings
       - run: npm run build
+      - run: npm run build:demo # the live demo version
