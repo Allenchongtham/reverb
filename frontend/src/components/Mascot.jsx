@@ -26,7 +26,7 @@ function getSpeech(mood, { total, done }, userName) {
     return userName ? `All done, ${userName}! Go touch grass.` : 'All done! Go touch grass.'
   }
   if (mood === 'happy') return `Nice rhythm! ${done} of ${total} done`
-  return 'Dream big, study well.'
+  return "Look at the job market, we're cooked fam"
 }
 
 // What the cat says when you tap it
