@@ -63,11 +63,11 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 - **Focus timer**: a ring timer for learning tasks, from 1 to 180 minutes
 - **Teach the cat**: after a focus session or a finished learning task, save a one-line note of what you learned
 - **Brain**: every note, grouped by topic, with delete
-- **Cat mascot**: its mood follows today's progress, with confetti when everything is done
+- **Cat mascot**: its mood follows today's progress, with confetti when everything is done. It greets you by name when you open the app
 - **Summary cards**: overall progress, Brain notes and the next upcoming task
 - **Light and dark mode**: remembered between visits, with an animated sky (moon and stars, or sun, clouds and birds)
 - **Phone friendly**: a slim top bar and a bottom tab bar on small screens
-- **Settings and About pages**: set your display name
+- **Settings and About pages**: set the name the cat greets you with
 
 ---
 
@@ -170,7 +170,7 @@ reverb has no config file. Settings are either changed in the app (and remembere
 |---|---|---|
 | Theme | Sun/moon switch in the app | `light` or `dark`. Saved as `localStorage.theme` and applied before the page draws |
 | Focus length | `[−] 25 min [+]` under the timer | 1 to 180 minutes, default 25. Saved as `localStorage.focusMinutes` |
-| Display name | Settings page | Saved as `localStorage.userName` |
+| Display name | Settings page | Up to 30 characters. Saved as `localStorage.userName` |
 | Backend port | `backend/app.py` → `create_app().run(..., port=5000)` | If you change it, change the proxy target too |
 | Debug mode | `FLASK_DEBUG=1` environment variable | Off by default. Turns on auto-reload and detailed error pages. Never use it on a hosted server |
 | Database path | `backend/app.py` → `SQLALCHEMY_DATABASE_URI` in `create_app()` | Default `sqlite:///todo.db`, stored in `backend/instance/`. Pass a different one to `create_app()` to override it (the tests use an in-memory database) |
@@ -205,7 +205,7 @@ On a computer, the buttons appear when you hover over a task. On a phone, they'r
 | **Home** | The cat, both lists (side by side, or tabs on a phone), and the Progress, Brain and Upcoming cards |
 | **Calendar** | A month grid with amber (Daily) and violet (Learning) dots. Click a day to see its tasks, including repeating ones, and plan new tasks |
 | **Brain** | Every note, grouped by topic, newest first. Notes can be deleted after a confirm step |
-| **Settings** | Your display name |
+| **Settings** | Your display name, which the cat uses to greet you |
 | **About** | About the project |
 
 Each page has its own address (`/`, `/calendar`, `/brain`, `/settings`, `/about`), so the browser's back button works and a page can be bookmarked or shared. Any other address goes to Home.
@@ -310,6 +310,7 @@ reverb/
 │       │   ├── api.js              every backend call
 │       │   ├── demoServer.js       stands in for Flask in the live demo only
 │       │   ├── dates.js            "Today"/"Tomorrow", next weekend, future, overdue and "finished today" checks
+│       │   ├── greeting.js         "Good morning, Sam!"
 │       │   ├── repeat.js           repeat labels ("Weekdays", "Mon, Wed, Fri")
 │       │   ├── storage.js          safe localStorage helpers
 │       │   └── topics.js           topic name → badge colour
@@ -347,7 +348,6 @@ pytest                                # or "pytest -v" to list every test
 
 reverb is meant to run on your own computer. Ideas for later:
 
-- Greet the user by their display name
 - Keep Spin Wheel labels from appearing upside down
 - Keep the sky decorations clear of page headers on narrow laptop screens
 

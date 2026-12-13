@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 // Settings page: change your display name.
 // The name is passed in from App, which also saves it in the browser.
+// The cat uses it to greet you.
 export default function Settings({ userName, onSave, onDone }) {
   // Edit a copy, so the name only changes when you press Save
   const [draft, setDraft] = useState(userName)
@@ -23,6 +24,7 @@ export default function Settings({ userName, onSave, onDone }) {
       <input
         id="display-name"
         value={draft}
+        maxLength={30} // so it fits in the cat's speech bubble
         onChange={(event) => setDraft(event.target.value)}
         className="mb-5 w-full rounded-2xl border border-surface-border bg-sunken px-4 py-3 text-sm font-bold text-ink outline-none focus:border-violet"
       />

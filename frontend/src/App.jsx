@@ -16,6 +16,7 @@ import Calendar from './pages/Calendar'
 import Settings from './pages/Settings'
 import { loadText, saveText } from './lib/storage'
 import { dayName, isFutureTask } from './lib/dates'
+import { getGreeting } from './lib/greeting'
 import useFocusTimer from './hooks/useFocusTimer'
 import useTasks from './hooks/useTasks'
 
@@ -36,7 +37,8 @@ export default function App() {
   const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
   const [brainGroups, setBrainGroups] = useState([]) // notes grouped by topic
   const [teachTask, setTeachTask] = useState(null) // task the "What did you learn?" pop-up is for
-  const [flash, setFlash] = useState(null) // short message for the cat to say
+  // Short message for the cat to say. It starts as a hello: "Good morning, Sam!"
+  const [flash, setFlash] = useState(() => getGreeting(userName))
   // 'dark' or 'light'. index.html already set it on <html> from last time, so start from that.
   const [theme, setTheme] = useState(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
@@ -70,12 +72,14 @@ export default function App() {
       .catch(() => {}) // the tasks request already shows the error
   }, [])
 
-  // Clear the cat's short message after a few seconds
+  // Clear the cat's short message after a few seconds. The countdown only runs
+  // while the cat is on screen (tasks loaded, Home page), so no message is missed.
+  const catVisible = ready && pathname === '/'
   useEffect(() => {
-    if (!flash) return
+    if (!flash || !catVisible) return
     const id = setTimeout(() => setFlash(null), FLASH_DURATION)
     return () => clearTimeout(id)
-  }, [flash])
+  }, [flash, catVisible])
 
   // useTasks() saves the change; these add what else should happen in the app.
 
@@ -132,6 +136,8 @@ export default function App() {
     const finalName = name || DEFAULT_NAME
     setUserName(finalName)
     saveText('userName', finalName)
+    // Only for a new name, not when you press Save without changing it
+    if (finalName && finalName !== userName) setFlash(`Nice to meet you, ${finalName}!`)
   }
 
   // Look up the picked task from the current list. Once it's done or deleted
@@ -181,7 +187,7 @@ export default function App() {
       </div>
 
       {/* The cat sits on top of the panels and reacts to today's progress */}
-      <Mascot tasks={currentTasks} ready={ready} announcement={announcement} />
+      <Mascot tasks={currentTasks} ready={ready} announcement={announcement} userName={userName} />
 
       {/* Two panels: side by side on large screens, one at a time on phones */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
