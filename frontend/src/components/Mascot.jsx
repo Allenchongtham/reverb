@@ -21,8 +21,10 @@ function getMood({ total, done }) {
   return 'sleepy'
 }
 
-function getSpeech(mood, { total, done }) {
-  if (mood === 'empty' || mood === 'celebrating') return 'All done! Go touch grass.'
+function getSpeech(mood, { total, done }, userName) {
+  if (mood === 'empty' || mood === 'celebrating') {
+    return userName ? `All done, ${userName}! Go touch grass.` : 'All done! Go touch grass.'
+  }
   if (mood === 'happy') return `Nice rhythm! ${done} of ${total} done`
   return 'Dream big, study well.'
 }
@@ -57,7 +59,8 @@ const CAT_MOTION = {
 // `ready`: true once tasks have loaded (so we don't fire confetti on page load).
 // `announcement` (optional): something the cat should say instead of the
 // usual mood line, e.g. the Spin Wheel's pick.
-export default function Mascot({ tasks, ready, announcement }) {
+// `userName`: your display name from Settings ('' if not set).
+export default function Mascot({ tasks, ready, announcement, userName }) {
   const progress = getTodayProgress(tasks)
   const mood = getMood(progress)
   const isLarge = mood === 'empty'
@@ -80,7 +83,7 @@ export default function Mascot({ tasks, ready, announcement }) {
   useEffect(() => () => clearTimeout(pokeTimer.current), [])
 
   // What to say, in order of priority: tap reaction > announcement > mood line
-  const speech = poked ? getPokeSpeech(mood) : announcement || getSpeech(mood, progress)
+  const speech = poked ? getPokeSpeech(mood) : announcement || getSpeech(mood, progress, userName)
 
   // Confetti only when the mood *changes* to celebrating.
   // useRef remembers a value between renders without causing a re-render.
@@ -123,7 +126,7 @@ export default function Mascot({ tasks, ready, announcement }) {
             isLarge ? 'mb-1' : 'mr-2 mb-7 -rotate-3 sm:mb-9'
           }`}
         >
-          <p className="text-center text-xs leading-snug font-bold sm:text-[13px]">{speech}</p>
+          <p className="text-center text-xs wrap-break-word leading-snug font-bold sm:text-[13px]">{speech}</p>
           {/* Little tail pointing at the cat */}
           {!isLarge && (
             <div className="absolute bottom-3 -right-1.5 size-3 rotate-45 border-t border-r border-[#473D7A] bg-[#272144]" />
