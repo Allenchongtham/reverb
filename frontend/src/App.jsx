@@ -116,6 +116,7 @@ export default function App() {
       await addBrainNote(task.id, note)
       setBrainGroups(await getBrain())
       setTeachTask(null)
+      setError('')
       setFlash(`Saved to your ${task.topic || 'General'} Brain shelf!`)
     } catch (err) {
       setError(err.message)
@@ -127,6 +128,7 @@ export default function App() {
     try {
       await deleteBrainNote(id)
       setBrainGroups(await getBrain())
+      setError('')
     } catch (err) {
       setError(err.message)
     }

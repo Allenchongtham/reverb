@@ -7,6 +7,7 @@ import { addSubtask, createTask, deleteSubtask, deleteTask, getTasks, updateSubt
 //
 // Every action calls the API first, then updates the list. If the request
 // fails, the list stays as it was and `error` explains what went wrong.
+// When an action works, setError('') removes any older message.
 //
 // `setTasks((prev) => ...)` passes a function that receives the *latest*
 // list. That's safer than using `tasks` directly when updates happen fast.
@@ -43,6 +44,7 @@ export default function useTasks() {
     try {
       const updated = await updateTask(id, changes)
       setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)))
+      setError('')
       return updated
     } catch (err) {
       setError(err.message)
@@ -55,6 +57,7 @@ export default function useTasks() {
     try {
       await deleteTask(id)
       setTasks((prev) => prev.filter((t) => t.id !== id))
+      setError('')
       return true
     } catch (err) {
       setError(err.message)
@@ -68,6 +71,7 @@ export default function useTasks() {
     try {
       const updated = await action()
       setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)))
+      setError('')
     } catch (err) {
       setError(err.message)
     }
