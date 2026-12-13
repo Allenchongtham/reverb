@@ -5,9 +5,9 @@ Each route sends back the whole parent task (with all its subtasks), so the
 frontend can simply swap the updated task into its list.
 """
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
-from helpers import error
+from helpers import error, read_body, read_done, read_text
 from models import Subtask, Task, db
 
 # See tasks.py for what a Blueprint is. Every route below gets the "/api" prefix.
@@ -20,8 +20,8 @@ def create_subtask(task_id):
     task = db.session.get(Task, task_id)
     if task is None:
         return error("task not found", 404)
-    data = request.get_json(silent=True) or {}
-    title = (data.get("title") or "").strip()
+    data = read_body()
+    title = read_text(data, "title")
     if not title:
         return error("title is required")
     if len(title) > 200:
@@ -38,15 +38,15 @@ def update_subtask(subtask_id):
     subtask = db.session.get(Subtask, subtask_id)
     if subtask is None:
         return error("subtask not found", 404)
-    data = request.get_json(silent=True) or {}
+    data = read_body()
 
     if "title" in data:
-        title = (data["title"] or "").strip()
+        title = read_text(data, "title")
         if not title:
             return error("title cannot be empty")
         subtask.title = title[:200]
     if "done" in data:
-        subtask.done = bool(data["done"])
+        subtask.done = read_done(data)
 
     db.session.commit()
     return jsonify(subtask.task.to_dict())

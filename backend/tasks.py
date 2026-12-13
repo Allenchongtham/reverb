@@ -9,7 +9,7 @@ from datetime import date, timedelta, timezone
 
 from flask import Blueprint, jsonify, request
 
-from helpers import error
+from helpers import error, read_body, read_done, read_text
 from models import BrainNote, Task, db, utc_now
 
 # A "Blueprint" is a group of routes that can be plugged into an app later.
@@ -102,8 +102,8 @@ def list_tasks():
 @bp.post("/tasks")
 def create_task():
     """Create a task from JSON like {"title": "...", "panel": "daily"}."""
-    data = request.get_json(silent=True) or {}
-    title = (data.get("title") or "").strip()
+    data = read_body()
+    title = read_text(data, "title")
     panel = data.get("panel")
 
     if not title:
@@ -114,7 +114,7 @@ def create_task():
         return error("panel must be 'daily' or 'learning'")
 
     # Topic only makes sense for learning tasks; ignore it for daily ones.
-    topic = (data.get("topic") or "").strip() or None
+    topic = read_text(data, "topic") or None
     if panel == "daily":
         topic = None
 
@@ -137,10 +137,10 @@ def update_task(task_id):
     if task is None:
         return error("task not found", 404)
 
-    data = request.get_json(silent=True) or {}
+    data = read_body()
 
     if "title" in data:
-        title = (data["title"] or "").strip()
+        title = read_text(data, "title")
         if not title:
             return error("title cannot be empty")
         if len(title) > 200:
@@ -148,7 +148,7 @@ def update_task(task_id):
         task.title = title
 
     if "topic" in data and task.panel == "learning":
-        task.topic = (data["topic"] or "").strip() or None
+        task.topic = read_text(data, "topic") or None
 
     if "repeat_days" in data:
         try:
@@ -163,7 +163,7 @@ def update_task(task_id):
             return error(str(exc))
 
     if "done" in data:
-        task.done = bool(data["done"])
+        task.done = read_done(data)
         # Remember when it was finished (used later for "today's progress").
         task.completed_at = utc_now() if task.done else None
         # A snoozed repeating task was only moved for that one time:

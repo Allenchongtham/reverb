@@ -287,7 +287,7 @@ reverb/
 │   ├── tasks.py                task routes, repeating tasks and due dates (a Blueprint)
 │   ├── subtasks.py             checklist step routes (a Blueprint)
 │   ├── brain.py                Brain note routes (a Blueprint)
-│   ├── helpers.py              error() helper shared by the routes
+│   ├── helpers.py              shared by the routes: error answers and checking the input
 │   ├── models.py               Task, Subtask, BrainNote
 │   ├── requirements.txt
 │   ├── requirements-dev.txt    adds pytest, for running the tests
