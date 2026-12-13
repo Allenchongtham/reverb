@@ -348,7 +348,6 @@ pytest                                # or "pytest -v" to list every test
 
 reverb is meant to run on your own computer. Ideas for later:
 
-- Keep Spin Wheel labels from appearing upside down
 - Keep the sky decorations clear of page headers on narrow laptop screens
 
 ---

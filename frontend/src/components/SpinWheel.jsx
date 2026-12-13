@@ -40,6 +40,16 @@ function fitLabel(title, fontSize) {
   return { text, size }
 }
 
+// Would a label be upside down where the wheel stops? `angle` is the label's
+// place on the wheel, `rotation` is how far the wheel has turned. Text starts
+// turning upside down once it points left: between 90° (straight down) and
+// 270° (straight up). The 1° of slack keeps rounding from flipping a label that
+// is exactly vertical, like the winner's under the pointer.
+function isUpsideDown(angle, rotation) {
+  const onScreen = (angle + rotation) % 360
+  return onScreen > 91 && onScreen < 269
+}
+
 // The wheel of active daily tasks. Spinning picks one at random and
 // calls onPick(task) when the wheel stops.
 export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
@@ -119,7 +129,7 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
                   {tasks.length === 1 ? (
                     <>
                       <circle cx="0" cy="0" r="1" fill={SLICE_COLORS[0]} />
-                      <SliceLabel title={tasks[0].title} angle={270} fontSize={fontSize} />
+                      <SliceLabel title={tasks[0].title} angle={270} rotation={rotation} fontSize={fontSize} />
                     </>
                   ) : (
                     tasks.map((task, i) => {
@@ -131,7 +141,12 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
                       return (
                         <g key={task.id}>
                           <path d={path} fill={SLICE_COLORS[i % SLICE_COLORS.length]} stroke="#FFF7ED" strokeWidth="0.02" />
-                          <SliceLabel title={task.title} angle={(i + 0.5) * sliceAngle} fontSize={fontSize} />
+                          <SliceLabel
+                            title={task.title}
+                            angle={(i + 0.5) * sliceAngle}
+                            rotation={rotation}
+                            fontSize={fontSize}
+                          />
                         </g>
                       )
                     })
@@ -178,8 +193,12 @@ export default function SpinWheel({ tasks, pickedTask, onPick, onClose }) {
 
 // A task title written along the middle of its slice.
 // x=0.62 is halfway between the Spin button (0.3) and the edge (0.95).
-function SliceLabel({ title, angle, fontSize }) {
+// `rotation` already holds the stopping point when a spin starts, so labels turn
+// the right way up at the beginning, when the wheel is too fast to notice.
+function SliceLabel({ title, angle, rotation, fontSize }) {
   const { text, size } = fitLabel(title, fontSize)
+  // Turn the label half a circle around its own middle (0.62, 0)
+  const flip = isUpsideDown(angle, rotation) ? 'rotate(180 0.62 0)' : ''
   return (
     <text
       x="0.62"
@@ -189,7 +208,7 @@ function SliceLabel({ title, angle, fontSize }) {
       fontWeight="800"
       textAnchor="middle"
       dominantBaseline="middle"
-      transform={`rotate(${angle})`}
+      transform={`rotate(${angle}) ${flip}`}
     >
       {text}
     </text>
