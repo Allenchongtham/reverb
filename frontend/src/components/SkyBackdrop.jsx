@@ -45,20 +45,25 @@ const SPARKLES = [
   { left: 2, top: 380, size: 9, delay: 1 },
 ]
 
-export default function SkyBackdrop({ theme }) {
+// `clearHeader`: true on pages with a title at the top left (all but Home).
+// The sun/moon then moves to the right, and the rest of the sky fades out
+// around the title (see .sky-clear-header in index.css) so it stays readable.
+export default function SkyBackdrop({ theme, clearHeader }) {
   // People can ask their computer for less motion; then the sky stays still
   const still = useReducedMotion()
+  // A new key makes AnimatePresence fade from the old sky to the new one
+  const layout = clearHeader ? 'clear' : 'full'
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <AnimatePresence>
         {theme === 'dark' ? (
-          <motion.div key="night" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-            <NightSky still={still} />
+          <motion.div key={`night-${layout}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+            <NightSky still={still} clearHeader={clearHeader} />
           </motion.div>
         ) : (
-          <motion.div key="day" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-            <DaySky still={still} />
+          <motion.div key={`day-${layout}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+            <DaySky still={still} clearHeader={clearHeader} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -68,13 +73,18 @@ export default function SkyBackdrop({ theme }) {
 
 // ---------------------------------------------------------------- night
 
-function NightSky({ still }) {
+// Where the sun and moon go. Phones: small, top-right, so the tabs don't cover it.
+// Bigger screens: large at the top left on Home, medium at the top right elsewhere.
+const SUN_MOON_PHONE = 'absolute top-0 right-4 size-10'
+const SUN_MOON_RIGHT = `${SUN_MOON_PHONE} sm:top-4 sm:right-[4%] sm:size-20`
+
+function NightSky({ still, clearHeader }) {
   return (
     <>
-      {/* Crescent moon with a soft glow (small, top-right on phones, so the tabs don't cover it) */}
+      {/* Crescent moon with a soft glow */}
       <motion.svg
         viewBox="0 0 100 100"
-        className="absolute top-0 right-4 size-10 sm:top-5 sm:right-auto sm:left-[6%] sm:size-24"
+        className={clearHeader ? SUN_MOON_RIGHT : `${SUN_MOON_PHONE} sm:top-5 sm:right-auto sm:left-[6%] sm:size-24`}
         animate={still ? undefined : { y: [0, -5, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
       >
@@ -96,60 +106,62 @@ function NightSky({ still }) {
         <circle cx="44" cy="68" r="2" fill="#DCD0FA" mask="url(#moonCut)" />
       </motion.svg>
 
-      {/* Tiny dot stars that slowly fade in and out */}
-      {STARS.map((star, i) => (
-        <motion.span
-          key={i}
-          className="absolute rounded-full bg-[#E9DFFF] shadow-[0_0_6px_rgba(216,180,254,0.8)]"
-          style={{ left: `${star.left}%`, top: star.top, width: star.size, height: star.size }}
-          initial={{ opacity: 0.7 }}
-          animate={still ? undefined : { opacity: [0.25, 0.9, 0.25] }}
-          transition={{ duration: 3, delay: star.delay, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      ))}
+      <div className={`absolute inset-0 ${clearHeader ? 'sky-clear-header' : ''}`}>
+        {/* Tiny dot stars that slowly fade in and out */}
+        {STARS.map((star, i) => (
+          <motion.span
+            key={i}
+            className="absolute rounded-full bg-[#E9DFFF] shadow-[0_0_6px_rgba(216,180,254,0.8)]"
+            style={{ left: `${star.left}%`, top: star.top, width: star.size, height: star.size }}
+            initial={{ opacity: 0.7 }}
+            animate={still ? undefined : { opacity: [0.25, 0.9, 0.25] }}
+            transition={{ duration: 3, delay: star.delay, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        ))}
 
-      {/* Sparkle stars that pulse a little */}
-      {SPARKLES.map((star, i) => (
-        <motion.svg
-          key={i}
-          viewBox="0 0 20 20"
-          className="absolute"
-          style={{ left: `${star.left}%`, top: star.top, width: star.size, height: star.size }}
-          initial={{ opacity: 0.7 }}
-          animate={still ? undefined : { opacity: [0.35, 1, 0.35], scale: [0.85, 1.1, 0.85] }}
-          transition={{ duration: 2.6, delay: star.delay, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="#FDE68A" />
-        </motion.svg>
-      ))}
+        {/* Sparkle stars that pulse a little */}
+        {SPARKLES.map((star, i) => (
+          <motion.svg
+            key={i}
+            viewBox="0 0 20 20"
+            className="absolute"
+            style={{ left: `${star.left}%`, top: star.top, width: star.size, height: star.size }}
+            initial={{ opacity: 0.7 }}
+            animate={still ? undefined : { opacity: [0.35, 1, 0.35], scale: [0.85, 1.1, 0.85] }}
+            transition={{ duration: 2.6, delay: star.delay, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="#FDE68A" />
+          </motion.svg>
+        ))}
 
-      {/* A shooting star now and then */}
-      {!still && (
-        <motion.div
-          className="absolute top-10 left-[30%] h-px w-24 bg-gradient-to-r from-transparent to-white"
-          style={{ rotate: 25 }}
-          initial={{ x: 0, y: 0, opacity: 0 }}
-          animate={{ x: [0, 260], y: [0, 120], opacity: [0, 1, 0] }}
-          transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 9, delay: 3, ease: 'easeOut' }}
-        />
-      )}
+        {/* A shooting star now and then */}
+        {!still && (
+          <motion.div
+            className="absolute top-10 left-[30%] h-px w-24 bg-gradient-to-r from-transparent to-white"
+            style={{ rotate: 25 }}
+            initial={{ x: 0, y: 0, opacity: 0 }}
+            animate={{ x: [0, 260], y: [0, 120], opacity: [0, 1, 0] }}
+            transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 9, delay: 3, ease: 'easeOut' }}
+          />
+        )}
+      </div>
     </>
   )
 }
 
 // ---------------------------------------------------------------- day
 
-function DaySky({ still }) {
+function DaySky({ still, clearHeader }) {
   return (
     <>
       {/* Soft blue sky at the top that fades into the page color */}
       <div className="absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-[#DCEBFF] via-[#EAEEFF]/70 to-transparent" />
 
       {/* Warm glow in the corner behind the sun */}
-      <div className="absolute -top-32 -left-32 size-96 rounded-full bg-[radial-gradient(circle,rgba(253,186,116,0.35),transparent_65%)]" />
+      <div className={`absolute -top-32 ${clearHeader ? '-right-32' : '-left-32'} size-96 rounded-full bg-[radial-gradient(circle,rgba(253,186,116,0.35),transparent_65%)]`} />
 
       {/* Sun: a circle with rays that slowly turn */}
-      <div className="absolute top-0 right-4 size-10 sm:top-4 sm:right-auto sm:left-[5%] sm:size-28">
+      <div className={clearHeader ? SUN_MOON_RIGHT : `${SUN_MOON_PHONE} sm:top-4 sm:right-auto sm:left-[5%] sm:size-28`}>
         <motion.svg
           viewBox="0 0 100 100"
           className="absolute inset-0"
@@ -166,28 +178,30 @@ function DaySky({ still }) {
         </svg>
       </div>
 
-      {/* Soft clouds drifting sideways */}
-      <Cloud className="top-6 left-[30%] w-28 sm:w-36" drift={30} duration={22} still={still} />
-      <Cloud className="top-[300px] right-[1%] w-24 opacity-80" drift={-25} duration={26} still={still} />
-      <Cloud className="top-[620px] left-[1%] w-20 opacity-70" drift={20} duration={30} still={still} />
+      <div className={`absolute inset-0 ${clearHeader ? 'sky-clear-header' : ''}`}>
+        {/* Soft clouds drifting sideways */}
+        <Cloud className={clearHeader ? 'top-6 left-[62%] hidden w-36 lg:block' : 'top-6 left-[30%] w-28 sm:w-36'} drift={30} duration={22} still={still} />
+        <Cloud className="top-[300px] right-[1%] w-24 opacity-80" drift={-25} duration={26} still={still} />
+        <Cloud className="top-[620px] left-[1%] w-20 opacity-70" drift={20} duration={30} still={still} />
 
-      {/* A small flock flying slowly across the top */}
-      <motion.div
-        className="absolute top-14 left-0 flex items-end gap-3"
-        initial={{ x: '25vw' }}
-        animate={still ? undefined : { x: ['5vw', '85vw'], y: [0, -14, 6, -8, 0], opacity: [0, 1, 1, 1, 0] }}
-        transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
-      >
-        <Bird size={30} delay={0} still={still} />
-        <Bird size={22} delay={0.3} still={still} className="mb-5" />
-        <Bird size={20} delay={0.15} still={still} className="mb-1" />
-        <Bird size={16} delay={0.45} still={still} className="mb-7" />
-      </motion.div>
+        {/* A small flock flying slowly across the top */}
+        <motion.div
+          className="absolute top-14 left-0 flex items-end gap-3"
+          initial={{ x: '25vw' }}
+          animate={still ? undefined : { x: ['5vw', '85vw'], y: [0, -14, 6, -8, 0], opacity: [0, 1, 1, 1, 0] }}
+          transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
+        >
+          <Bird size={30} delay={0} still={still} />
+          <Bird size={22} delay={0.3} still={still} className="mb-5" />
+          <Bird size={20} delay={0.15} still={still} className="mb-1" />
+          <Bird size={16} delay={0.45} still={still} className="mb-7" />
+        </motion.div>
 
-      {/* Two birds resting further down, flapping on their own */}
-      <div className="absolute top-[150px] left-[60%] flex gap-2 lg:left-[46%]">
-        <Bird size={20} delay={0.5} still={still} />
-        <Bird size={15} delay={0.9} still={still} className="mt-3" />
+        {/* Two birds resting further down, flapping on their own */}
+        <div className="absolute top-[150px] left-[60%] flex gap-2 lg:left-[46%]">
+          <Bird size={20} delay={0.5} still={still} />
+          <Bird size={15} delay={0.9} still={still} className="mt-3" />
+        </div>
       </div>
     </>
   )

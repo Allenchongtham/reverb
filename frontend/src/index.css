@@ -292,3 +292,16 @@ body {
 .task-title.is-done {
   background-size: 100% 2px;
 }
+
+/* Keeps the sky (stars, clouds, birds) away from a page's title at the top left.
+   A mask hides the transparent parts of its image and shows the black parts.
+   With two gradients, a spot shows if *either* one is black there, so only the
+   corner that is both left of the title's end and near the top is hidden.
+   The page is at most 64rem wide and centered, so on wide screens the title
+   starts further in: that is the (100% - 64rem) / 2 part. */
+.sky-clear-header {
+  --title-end: calc(max(0px, (100% - 64rem) / 2) + 430px);
+  mask-image:
+    linear-gradient(to right, transparent var(--title-end), black calc(var(--title-end) + 50px)),
+    linear-gradient(to bottom, transparent 100px, black 130px);
+}
