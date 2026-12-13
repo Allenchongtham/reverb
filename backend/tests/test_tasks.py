@@ -232,8 +232,8 @@ def test_repeat_days_null_or_empty_clears_it(client, make_task, clear_value):
     assert updated["repeat_days"] == []
 
 
-# Numbers outside 0-6, text, or a non-list are refused, both when creating and when updating.
-@pytest.mark.parametrize("bad_days", [[7], [-1], ["mon"], "0,2,4", 3])
+# Numbers outside 0-6, text, true/false, or a non-list are refused, both when creating and when updating.
+@pytest.mark.parametrize("bad_days", [[7], [-1], ["mon"], [True], [False], "0,2,4", 3])
 def test_repeat_days_rejects_bad_values(client, make_task, bad_days):
     created = client.post("/api/tasks", json={"title": "Buy milk", "panel": "daily", "repeat_days": bad_days})
     task = make_task()

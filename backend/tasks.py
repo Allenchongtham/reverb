@@ -31,7 +31,9 @@ def parse_repeat_days(value):
     """
     if not value:  # None or [] = no repeat
         return None
-    if not isinstance(value, list) or not all(isinstance(day, int) and 0 <= day <= 6 for day in value):
+    # type(day) is int, not isinstance(day, int): Python counts True and False as
+    # ints too, so isinstance would let them through and store the text "True".
+    if not isinstance(value, list) or not all(type(day) is int and 0 <= day <= 6 for day in value):
         raise ValueError("repeat_days must be a list of numbers from 0 (Mon) to 6 (Sun)")
     return ",".join(str(day) for day in sorted(set(value)))
 
