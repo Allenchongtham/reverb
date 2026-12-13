@@ -2,9 +2,9 @@
 Brain note routes: /api/brain and /api/brain/<id>.
 """
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
-from helpers import error
+from helpers import error, read_body, read_text
 from models import BrainNote, Task, db
 
 # See tasks.py for what a Blueprint is. Every route below gets the "/api" prefix.
@@ -30,8 +30,8 @@ def list_brain_notes():
 @bp.post("/brain")
 def create_brain_note():
     """Save a note from JSON like {"task_id": 3, "note": "Decorators wrap functions"}."""
-    data = request.get_json(silent=True) or {}
-    text = (data.get("note") or "").strip()
+    data = read_body()
+    text = read_text(data, "note")
     if not text:
         return error("note is required")
     if len(text) > 300:
@@ -39,6 +39,8 @@ def create_brain_note():
 
     # The topic comes from the task; tasks without a topic go under "General"
     task_id = data.get("task_id")
+    if task_id is not None and type(task_id) is not int:
+        return error("task_id must be a whole number")
     task = db.session.get(Task, task_id) if task_id is not None else None
     if task_id is not None and task is None:
         return error("task not found", 404)

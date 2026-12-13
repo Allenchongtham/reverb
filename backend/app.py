@@ -16,6 +16,7 @@ from sqlalchemy import inspect, text
 import brain
 import subtasks
 import tasks
+from helpers import BadInput, error
 from models import db
 
 
@@ -43,6 +44,9 @@ def create_app(config=None):
     app.register_blueprint(tasks.bp)
     app.register_blueprint(subtasks.bp)
     app.register_blueprint(brain.bp)
+
+    # When a route raises BadInput (see helpers.py), answer 400 with its message
+    app.register_error_handler(BadInput, lambda problem: error(str(problem)))
 
     # Create the tables if they don't exist yet, then add any new columns.
     # Safe to run every startup.
