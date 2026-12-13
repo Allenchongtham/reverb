@@ -223,7 +223,7 @@ export default function App() {
       {/* pb-28 on phones: room for the bottom tab bar, so it never covers the end of a page */}
       <main className="relative flex-1 overflow-y-auto px-4 pt-6 pb-28 sm:px-8 sm:pt-8 md:pb-8 lg:px-10">
         {/* Moon + stars (dark) or sun + clouds + birds (light), behind everything */}
-        <SkyBackdrop theme={theme} />
+        <SkyBackdrop theme={theme} clearHeader={pathname !== '/'} />
 
         {/* relative = drawn above the sky */}
         <div className="relative mx-auto max-w-5xl">

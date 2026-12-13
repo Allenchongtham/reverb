@@ -344,14 +344,6 @@ pytest                                # or "pytest -v" to list every test
 
 ---
 
-## Roadmap
-
-reverb is meant to run on your own computer. Ideas for later:
-
-- Keep the sky decorations clear of page headers on narrow laptop screens
-
----
-
 ## License
 
 reverb is released under the [MIT License](LICENSE): you're free to use, change and share it, as long as the license notice is kept.
