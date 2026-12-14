@@ -50,7 +50,7 @@ export default function App() {
 
   // The focus timer lives here (not in the Learning panel) so it keeps
   // running when you switch to another page. When time's up, ask what you learned.
-  const timer = useFocusTimer((task) => setTeachTask(task))
+  const timer = useFocusTimer(tasks, (task) => setTeachTask(task))
 
   // Whenever the theme changes: put it on <html> (index.css swaps every color
   // based on data-theme) and remember it for next time.

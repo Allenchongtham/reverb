@@ -21,13 +21,20 @@ function savedMinutes() {
 // A "custom hook": a function starting with "use" that bundles state and
 // effects so a component can reuse them. This one runs the focus timer.
 //
+// `tasks`: the current task list, used to keep the focused task up to date.
 // `onFinish(task)` is called when the time runs out.
-export default function useFocusTimer(onFinish) {
+export default function useFocusTimer(tasks, onFinish) {
   const [minutes, setMinutesState] = useState(savedMinutes) // chosen session length
   const duration = minutes * 60 // the same, in seconds
-  const [task, setTask] = useState(null) // the learning task being focused on
+  const [startedTask, setStartedTask] = useState(null) // the task as it was when you pressed play
   const [secondsLeft, setSecondsLeft] = useState(duration)
   const [running, setRunning] = useState(false)
+
+  // The learning task being focused on. `startedTask` is a copy from when the
+  // session began, so if you rename the task, the copy keeps the old name. We look
+  // up the current version by its id, and only use the copy if it's gone from the
+  // list (for a moment, when you delete the task you're focusing on).
+  const task = tasks.find((t) => t.id === startedTask?.id) ?? startedTask
 
   // When the timer should hit zero, as a timestamp. We work out the time left
   // from this instead of subtracting 1 every second, because browsers slow
@@ -70,7 +77,7 @@ export default function useFocusTimer(onFinish) {
 
   // Start a fresh session on a task
   function start(newTask) {
-    setTask(newTask)
+    setStartedTask(newTask)
     endTime.current = Date.now() + duration * 1000
     setSecondsLeft(duration)
     setRunning(true)
@@ -94,7 +101,7 @@ export default function useFocusTimer(onFinish) {
   // Stop completely and forget the task (e.g. it was finished or deleted)
   function stop() {
     reset()
-    setTask(null)
+    setStartedTask(null)
   }
 
   return { task, secondsLeft, running, minutes, duration, setMinutes, start, pause, resume, reset, stop }
