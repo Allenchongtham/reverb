@@ -83,6 +83,13 @@ function cleanText(text, name, maxLength) {
   return clean
 }
 
+// Trim a topic and check its length. null = no topic.
+function cleanTopic(text) {
+  const clean = (text || '').trim()
+  if (clean.length > 50) throw new Error('topic must be 50 characters or less')
+  return clean || null
+}
+
 // Return the item, or stop with an error if it doesn't exist (like Flask's 404)
 function mustExist(item, name) {
   if (!item) throw new Error(`${name} not found`)
@@ -129,7 +136,7 @@ const routes = {
       id: data.nextId++,
       title: cleanText(body.title, 'title', 200),
       panel: body.panel,
-      topic: body.panel === 'learning' ? (body.topic || '').trim() || null : null,
+      topic: body.panel === 'learning' ? cleanTopic(body.topic) : null,
       done: false,
       created_at: new Date().toISOString(),
       completed_at: null,
@@ -144,7 +151,7 @@ const routes = {
   'PATCH /api/tasks/:id': (id, body) => {
     const task = findTask(id)
     if ('title' in body) task.title = cleanText(body.title, 'title', 200)
-    if ('topic' in body && task.panel === 'learning') task.topic = (body.topic || '').trim() || null
+    if ('topic' in body && task.panel === 'learning') task.topic = cleanTopic(body.topic)
     if ('repeat_days' in body) task.repeat_days = [...(body.repeat_days || [])].sort()
     if ('due_date' in body) task.due_date = body.due_date || null
     if ('done' in body) {

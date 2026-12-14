@@ -80,6 +80,21 @@ def test_rename_subtask(client, make_task):
     assert empty.status_code == 400
 
 
+# A new name over 200 characters is refused, and the step keeps its old name.
+# (It used to be cut to 200 characters without telling anyone.)
+def test_rename_subtask_rejects_title_over_200_chars(client, make_task):
+    task = make_task()
+    parent = client.post(f"/api/tasks/{task['id']}/subtasks", json={"title": "Step"}).get_json()
+    step_url = f"/api/subtasks/{parent['subtasks'][0]['id']}"
+
+    too_long = client.patch(step_url, json={"title": "a" * 201})
+    just_fits = client.patch(step_url, json={"title": "a" * 200})
+
+    assert too_long.status_code == 400
+    assert just_fits.status_code == 200
+    assert just_fits.get_json()["subtasks"][0]["title"] == "a" * 200
+
+
 # Updating a step that doesn't exist answers 404.
 def test_update_missing_subtask_returns_404(client):
     assert client.patch("/api/subtasks/999", json={"done": True}).status_code == 404

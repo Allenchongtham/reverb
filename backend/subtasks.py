@@ -44,7 +44,9 @@ def update_subtask(subtask_id):
         title = read_text(data, "title")
         if not title:
             return error("title cannot be empty")
-        subtask.title = title[:200]
+        if len(title) > 200:
+            return error("title must be 200 characters or less")
+        subtask.title = title
     if "done" in data:
         subtask.done = read_done(data)
 
