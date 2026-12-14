@@ -117,6 +117,8 @@ def create_task():
     topic = read_text(data, "topic") or None
     if panel == "daily":
         topic = None
+    if topic and len(topic) > 50:  # same limit as the database column, String(50)
+        return error("topic must be 50 characters or less")
 
     try:
         repeat_days = parse_repeat_days(data.get("repeat_days"))
@@ -148,7 +150,10 @@ def update_task(task_id):
         task.title = title
 
     if "topic" in data and task.panel == "learning":
-        task.topic = read_text(data, "topic") or None
+        topic = read_text(data, "topic") or None
+        if topic and len(topic) > 50:
+            return error("topic must be 50 characters or less")
+        task.topic = topic
 
     if "repeat_days" in data:
         try:

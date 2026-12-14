@@ -237,11 +237,11 @@ Base URL `http://localhost:5000`. JSON in and out. Errors return `{"error": "mes
 | Method | Route | Body / query | Returns |
 |---|---|---|---|
 | `GET` | `/api/tasks` | `?panel=daily\|learning` (optional) | All tasks, newest first. Brings back due repeating tasks first |
-| `POST` | `/api/tasks` | `title`, `panel`, optional `topic`, `repeat_days`, `due_date` | **201** + the task |
+| `POST` | `/api/tasks` | `title` (max 200), `panel`, optional `topic` (max 50), `repeat_days`, `due_date` | **201** + the task |
 | `PATCH` | `/api/tasks/<id>` | Any of `title`, `topic`, `done`, `repeat_days`, `due_date` | The updated task |
 | `DELETE` | `/api/tasks/<id>` | | **204**. Deletes its steps, keeps its notes |
 | `POST` | `/api/tasks/<id>/subtasks` | `title` (max 200) | **201** + the parent task |
-| `PATCH` | `/api/subtasks/<id>` | `title` and/or `done` | The parent task |
+| `PATCH` | `/api/subtasks/<id>` | `title` (max 200) and/or `done` | The parent task |
 | `DELETE` | `/api/subtasks/<id>` | | The parent task |
 | `GET` | `/api/brain` | | `[{"topic", "notes": [...]}]`, most recently used topic first |
 | `POST` | `/api/brain` | `task_id`, `note` (max 300) | **201** + the note |

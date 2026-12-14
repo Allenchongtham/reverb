@@ -175,6 +175,20 @@ def test_create_task_accepts_title_of_exactly_200_chars(make_task):
     assert len(task["title"]) == 200
 
 
+# Topics are at most 50 characters (the database column is String(50)),
+# both when creating and when updating. Exactly 50 is still allowed.
+def test_topic_over_50_chars_is_refused(client, make_task):
+    body = {"title": "Read a chapter", "panel": "learning", "topic": "a" * 51}
+    created = client.post("/api/tasks", json=body)
+    task = make_task(panel="learning", topic="a" * 50)
+    updated = client.patch(f"/api/tasks/{task['id']}", json={"topic": "a" * 51})
+
+    assert created.status_code == 400
+    assert updated.status_code == 400
+    assert updated.get_json() == {"error": "topic must be 50 characters or less"}
+    assert task["topic"] == "a" * 50
+
+
 # Only "daily" and "learning" are real lists.
 @pytest.mark.parametrize("panel", ["weekly", "", None])
 def test_create_task_rejects_invalid_panel(client, panel):
