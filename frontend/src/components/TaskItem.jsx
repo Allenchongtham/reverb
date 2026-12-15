@@ -112,6 +112,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
               autoFocus
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
+              maxLength={200} // the most the backend accepts
               onBlur={saveEdit}
               onKeyDown={handleKeyDown}
               className={`min-w-0 flex-1 rounded-lg border px-2 py-0.5 text-sm font-bold outline-none ${s.editInput}`}

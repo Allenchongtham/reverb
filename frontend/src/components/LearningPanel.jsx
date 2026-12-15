@@ -56,6 +56,7 @@ export default function LearningPanel({ tasks, timer, onAdd, onChange, onDelete,
         <input
           value={newTitle}
           onChange={(event) => setNewTitle(event.target.value)}
+          maxLength={200} // the most the backend accepts
           placeholder="Add a learning task..."
           className="min-w-0 flex-1 bg-transparent text-sm font-bold text-lp-ink placeholder-lp-faint outline-none"
         />
