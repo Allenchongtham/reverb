@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import { addSubtask, createTask, deleteSubtask, deleteTask, getTasks, updateSubtask, updateTask } from '../lib/api'
+import { todayISO } from '../lib/dates'
+
+// How often to check whether a new day has started (ms)
+const NEW_DAY_CHECK = 60 * 1000
 
 // The task list and everything that changes it, in one custom hook.
 // (A custom hook is a function starting with "use" that uses React hooks
@@ -24,6 +28,32 @@ export default function useTasks() {
         setReady(true)
       })
       .catch(() => setError("Couldn't reach the server. Is Flask running?"))
+  }, [])
+
+  // If the app stays open past midnight, load the tasks again. The API then
+  // brings back repeating tasks, and tasks planned for today join the lists.
+  useEffect(() => {
+    let loadedDay = todayISO() // the day the list on screen belongs to
+
+    function refreshOnNewDay() {
+      const today = todayISO()
+      if (today === loadedDay) return // still the same day: nothing to do
+      getTasks()
+        .then((loaded) => {
+          setTasks(loaded)
+          loadedDay = today
+        })
+        .catch(() => {}) // loadedDay hasn't changed, so the next check tries again
+    }
+
+    // Check every minute, and also right when you come back to this tab,
+    // because browsers slow down or pause timers in tabs you aren't looking at.
+    const id = setInterval(refreshOnNewDay, NEW_DAY_CHECK)
+    document.addEventListener('visibilitychange', refreshOnNewDay)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', refreshOnNewDay)
+    }
   }, [])
 
   // Returns true/false so the panel knows whether to clear its input box
