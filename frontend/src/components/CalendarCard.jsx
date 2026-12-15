@@ -150,6 +150,7 @@ function DayPanel({ day, tasks, onAdd, onChange, onDelete }) {
           <input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
+            maxLength={200} // the most the backend accepts
             placeholder="Plan a task..."
             aria-label={`New task for ${dayName(day)}`}
             className="min-w-0 flex-1 bg-transparent text-sm font-bold text-ink placeholder-faint outline-none"

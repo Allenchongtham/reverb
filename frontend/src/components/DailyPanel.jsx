@@ -76,6 +76,7 @@ export default function DailyPanel({ tasks, pickedTask, onPick, onAdd, onChange,
         <input
           value={newTitle}
           onChange={(event) => setNewTitle(event.target.value)}
+          maxLength={200} // the most the backend accepts
           placeholder="Add a daily task..."
           className="w-full rounded-full border border-dp-input-border bg-dp-input py-3 pr-12 pl-10 text-sm font-bold text-dp-ink placeholder-dp-faint outline-none focus:border-amber"
         />
