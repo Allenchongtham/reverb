@@ -110,12 +110,12 @@ function NoteItem({ note, onDelete }) {
             </button>
           </div>
         ) : (
-          // Shown on hover on bigger screens; always visible on phones (no hover there)
+          // With a mouse: shown on hover. Always visible on touch screens (no hover there)
           <button
             onClick={() => setConfirming(true)}
             aria-label={`Delete note "${note.note}"`}
             title="Delete note"
-            className="cursor-pointer rounded-lg p-1.5 text-red-400 transition-opacity hover:bg-red-500/20 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 light:text-red-500"
+            className="cursor-pointer rounded-lg p-1.5 text-red-400 transition-opacity hover:bg-red-500/20 mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100 light:text-red-500"
           >
             <Trash2 className="size-3.5" />
           </button>

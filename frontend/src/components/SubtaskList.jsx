@@ -60,7 +60,7 @@ export default function SubtaskList({ task, styles, onSubtask }) {
                   onClick={() => onSubtask.remove(step.id)}
                   title="Remove step"
                   aria-label={`Remove step "${step.title}"`}
-                  className={`shrink-0 cursor-pointer rounded-md p-0.5 opacity-70 transition-opacity sm:opacity-0 sm:group-hover/step:opacity-100 ${styles.deleteButton}`}
+                  className={`shrink-0 cursor-pointer rounded-md p-0.5 opacity-70 transition-opacity mouse:opacity-0 mouse:group-hover/step:opacity-100 mouse:focus-visible:opacity-100 ${styles.deleteButton}`}
                 >
                   <X className="size-3" />
                 </button>
