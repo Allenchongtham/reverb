@@ -28,7 +28,9 @@ export default function CalendarCard({ tasks, onAdd, onChange, onDelete }) {
 
   return (
     <section className="rounded-3xl border border-surface-border bg-surface p-5 sm:p-6 light:shadow-sm">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,340px)_1fr]">
+      {/* Side by side only on large screens. On phones and upright tablets the day
+          goes under the calendar, or its "Plan a task" box gets squeezed. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr] xl:grid-cols-[340px_1fr]">
         {/* ---------- Month grid (shared with the snooze picker) ---------- */}
         <MonthGrid
           selected={selected}
