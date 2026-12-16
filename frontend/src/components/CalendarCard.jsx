@@ -118,7 +118,7 @@ function DayPanel({ day, tasks, onAdd, onChange, onDelete }) {
                   onClick={() => onDelete(task.id)}
                   title="Delete"
                   aria-label={`Delete "${task.title}"`}
-                  className="shrink-0 cursor-pointer rounded-lg p-1 text-red-400 opacity-70 transition-opacity hover:bg-red-500/20 sm:opacity-0 sm:group-hover:opacity-100 light:text-red-500"
+                  className="shrink-0 cursor-pointer rounded-lg p-1 text-red-400 opacity-70 transition-opacity hover:bg-red-500/20 mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100 light:text-red-500"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

@@ -177,7 +177,8 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
           )}
         </div>
 
-        {/* Buttons: always visible on phones, appear on hover on bigger screens */}
+        {/* Buttons: always visible on touch screens. With a mouse ("mouse:", see index.css)
+            they appear on hover, or when you reach them with the Tab key. */}
         {!isEditing && (
           <div className="ml-auto flex items-center gap-1">
             {onFocus && !task.done && (
@@ -196,7 +197,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
               aria-label={`Steps for "${task.title}"`}
               aria-expanded={showSteps}
               className={`cursor-pointer rounded-lg p-1 transition-opacity ${s.editButton} ${
-                showSteps ? 'opacity-100' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100'
+                showSteps ? 'opacity-100' : 'opacity-70 mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100'
               }`}
             >
               <ListChecks className="size-3.5" />
@@ -209,7 +210,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
                 aria-label={`Snooze "${task.title}"`}
                 aria-expanded={showSnooze}
                 className={`cursor-pointer rounded-lg p-1 transition-opacity ${s.editButton} ${
-                  showSnooze ? 'opacity-100' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100'
+                  showSnooze ? 'opacity-100' : 'opacity-70 mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100'
                 }`}
               >
                 <AlarmClock className="size-3.5" />
@@ -221,7 +222,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
               aria-label={`Repeat "${task.title}"`}
               aria-expanded={showRepeat}
               className={`cursor-pointer rounded-lg p-1 transition-opacity ${s.editButton} ${
-                showRepeat ? 'opacity-100' : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100'
+                showRepeat ? 'opacity-100' : 'opacity-70 mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100'
               }`}
             >
               <Repeat className="size-3.5" />
@@ -229,14 +230,14 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
             <button
               onClick={startEditing}
               title="Edit"
-              className={`cursor-pointer rounded-lg p-1 opacity-70 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 ${s.editButton}`}
+              className={`cursor-pointer rounded-lg p-1 opacity-70 transition-opacity mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100 ${s.editButton}`}
             >
               <Edit3 className="size-3.5" />
             </button>
             <button
               onClick={() => onDelete(task.id)}
               title="Delete"
-              className={`cursor-pointer rounded-lg p-1 opacity-70 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 ${s.deleteButton}`}
+              className={`cursor-pointer rounded-lg p-1 opacity-70 transition-opacity mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100 ${s.deleteButton}`}
             >
               <Trash2 className="size-3.5" />
             </button>

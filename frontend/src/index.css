@@ -9,6 +9,13 @@
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 /*
+  A custom "mouse:" prefix for things that only appear when you hover.
+  It applies on bigger screens that can hover. Tablets are big but can't hover,
+  so the buttons have to stay visible there.
+*/
+@custom-variant mouse (@media (hover: hover) and (width >= 40rem));
+
+/*
   ===========================================================================
   THEMES
   Every color has a job ("page background", "Daily row border", ...).
