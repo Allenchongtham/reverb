@@ -56,7 +56,9 @@ export default function SkyBackdrop({ theme, clearHeader }) {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <AnimatePresence>
+      {/* key: switching theme removes the old sky at once instead of fading it,
+          so it doesn't show through the ink splash (lib/inkSwitch.js) */}
+      <AnimatePresence key={theme}>
         {theme === 'dark' ? (
           <motion.div key={`night-${layout}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
             <NightSky still={still} clearHeader={clearHeader} />
