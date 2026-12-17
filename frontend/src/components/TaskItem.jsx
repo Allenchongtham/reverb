@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlarmClock, CalendarDays, Check, Edit3, ListChecks, Play, Repeat, Trash2 } from 'lucide-react'
+import { AlarmClock, CalendarDays, Check, Edit3, ListChecks, Play, Repeat } from 'lucide-react'
 import { useState } from 'react'
 import { dayName, todayISO } from '../lib/dates'
 import { nextRepeatLabel, repeatLabel } from '../lib/repeat'
 import { topicBadge } from '../lib/topics'
+import DeleteButton from './DeleteButton'
 import RepeatPicker from './RepeatPicker'
 import SnoozePicker from './SnoozePicker'
 import SubtaskList from './SubtaskList'
@@ -178,9 +179,11 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
         </div>
 
         {/* Buttons: always visible on touch screens. With a mouse ("mouse:", see index.css)
-            they appear on hover, or when you reach them with the Tab key. */}
+            they appear on hover, or when you reach them with the Tab key.
+            [&:has(...)]: while DeleteButton asks "Delete?", hide the other buttons
+            so the question fits on the same line. */}
         {!isEditing && (
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1 [&:has([role=group])>button]:hidden">
             {onFocus && !task.done && (
               <button
                 onClick={() => onFocus(task)}
@@ -234,13 +237,7 @@ export default function TaskItem({ task, variant, highlighted, onToggle, onRenam
             >
               <Edit3 className="size-3.5" />
             </button>
-            <button
-              onClick={() => onDelete(task.id)}
-              title="Delete"
-              className={`cursor-pointer rounded-lg p-1 opacity-70 transition-opacity mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100 ${s.deleteButton}`}
-            >
-              <Trash2 className="size-3.5" />
-            </button>
+            <DeleteButton label={`Delete "${task.title}"`} onDelete={() => onDelete(task.id)} />
           </div>
         )}
       </div>
