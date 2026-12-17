@@ -13,6 +13,13 @@ export function clampMinutes(value) {
   return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, whole))
 }
 
+// Turn 1500 seconds into "25:00"
+export function formatTime(seconds) {
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0')
+  const secs = String(seconds % 60).padStart(2, '0')
+  return `${minutes}:${secs}`
+}
+
 // The length you picked last time (remembered in the browser), or 25
 function savedMinutes() {
   return clampMinutes(loadText('focusMinutes', DEFAULT_MINUTES))

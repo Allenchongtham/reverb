@@ -1,18 +1,11 @@
 import { motion } from 'framer-motion'
 import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { MAX_MINUTES, MIN_MINUTES } from '../hooks/useFocusTimer'
+import { formatTime, MAX_MINUTES, MIN_MINUTES } from '../hooks/useFocusTimer'
 
 const RADIUS = 50
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 const STEP = 5 // the − / + buttons change the length by 5 minutes
-
-// Turn 1500 seconds into "25:00"
-function formatTime(seconds) {
-  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0')
-  const secs = String(seconds % 60).padStart(2, '0')
-  return `${minutes}:${secs}`
-}
 
 // The ring timer + the "Teach the Mascot" picture, shown at the top of the
 // Learning panel. `timer` comes from useFocusTimer (in App).
