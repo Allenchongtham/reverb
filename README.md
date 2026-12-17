@@ -65,7 +65,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 - **Brain**: every note, grouped by topic, with delete
 - **Cat mascot**: its mood follows today's progress, with confetti when everything is done. It greets you by name when you open the app
 - **Summary cards**: overall progress, Brain notes and the next upcoming task
-- **Light and dark mode**: remembered between visits, with an animated sky (moon and stars, or sun, clouds and birds)
+- **Light and dark mode**: remembered between visits, with an animated sky (moon and stars, or sun, clouds and birds). The new theme splashes across the page like ink
 - **Phone friendly**: a slim top bar and a bottom tab bar on small screens
 - **Settings and About pages**: set the name the cat greets you with
 
@@ -216,6 +216,8 @@ On a computer, pages are linked from the sidebar. On a phone, a slim top bar hol
 
 Light and dark themes share one layout. Every colour is a CSS variable named by its role (`--page`, `--surface`, `--dp-row`, `--lp-ink` and so on), defined once per theme in `src/index.css` and available in Tailwind as classes like `bg-page`. Switching theme only sets `data-theme` on `<html>`.
 
+The new theme spreads from the switch like an ink splash, using the browser's View Transitions (`src/lib/inkSwitch.js`). Browsers without them, and devices that ask for reduced motion, switch instantly.
+
 Behind everything is an animated sky: a moon and stars at night, a sun, clouds and birds by day. It stays still if your device asks for reduced motion.
 
 ### Where data lives
@@ -311,6 +313,7 @@ reverb/
 │       │   ├── demoServer.js       stands in for Flask in the live demo only
 │       │   ├── dates.js            "Today"/"Tomorrow", next weekend, future, overdue and "finished today" checks
 │       │   ├── greeting.js         "Good morning, Sam!"
+│       │   ├── inkSwitch.js        the ink splash when you switch theme
 │       │   ├── repeat.js           repeat labels ("Weekdays", "Mon, Wed, Fri")
 │       │   ├── storage.js          safe localStorage helpers
 │       │   └── topics.js           topic name → badge colour

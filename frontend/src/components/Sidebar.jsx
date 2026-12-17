@@ -1,5 +1,6 @@
 import { Brain, CalendarDays, Home, Info, Moon, Settings, Sun } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
+import { inkSwitch } from '../lib/inkSwitch'
 
 // The pages you can switch between (used by the sidebar and the phone tab bar).
 // `to` is the page's address, e.g. /calendar.
@@ -167,6 +168,7 @@ function Logo({ small = false }) {
 }
 
 // Sun / moon pill. The active side is filled in. `small`: the phone version.
+// The new theme spreads over the page like ink, starting from the clicked button.
 function ThemeToggle({ theme, setTheme, small = false }) {
   const options = [
     { id: 'light', label: 'Light mode', icon: Sun, active: 'bg-[#FBBF24] text-[#1E1936]' },
@@ -180,7 +182,9 @@ function ThemeToggle({ theme, setTheme, small = false }) {
         return (
           <button
             key={option.id}
-            onClick={() => setTheme(option.id)}
+            onClick={(event) => {
+              if (!isActive) inkSwitch(event.currentTarget, () => setTheme(option.id))
+            }}
             aria-label={option.label}
             aria-pressed={isActive}
             title={option.label}

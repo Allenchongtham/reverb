@@ -312,3 +312,20 @@ body {
     linear-gradient(to right, transparent var(--title-end), black calc(var(--title-end) + 50px)),
     linear-gradient(to bottom, transparent 100px, black 130px);
 }
+
+/*
+  The ink splash when switching themes (see lib/inkSwitch.js).
+  "old" is the picture of the page before the switch, "new" is the page after it.
+  Browsers normally fade from one to the other; we turn that off, because the
+  new one is revealed by a growing ink shape instead.
+*/
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* Colors must change at once, or the ink would start out in the old color */
+.ink-switching,
+.ink-switching * {
+  transition: none !important;
+}
