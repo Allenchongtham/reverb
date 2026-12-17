@@ -194,9 +194,9 @@ Each task shows its title with badges underneath: topic, planned date ("Today", 
 | Snooze | Moves the task to Tomorrow, This weekend, Next week, or a date you pick from the month grid |
 | Repeat | Every day, Weekdays, Weekends, Never, or any combination of days |
 | Pencil | Renames the task (double-clicking the title works too) |
-| Trash | Deletes the task and its steps. Its Brain notes are kept |
+| Trash | Asks "Delete?" first, then deletes the task and its steps. Its Brain notes are kept |
 
-On a computer, the buttons appear when you hover over a task. On a phone, they're always visible.
+With a mouse, the buttons appear when you hover over a task. On touch screens, they're always visible.
 
 ### Pages
 

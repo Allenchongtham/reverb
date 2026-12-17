@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Plus, Repeat, Trash2 } from 'lucide-react'
+import { Check, Plus, Repeat } from 'lucide-react'
 import { useState } from 'react'
 import { dayName, todayISO, weekdayOfISO } from '../lib/dates'
+import DeleteButton from './DeleteButton'
 import MonthGrid from './MonthGrid'
 
 // Everything happening on one day ("2026-11-24"):
@@ -97,7 +98,7 @@ function DayPanel({ day, tasks, onAdd, onChange, onDelete }) {
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
-                className="group flex items-center gap-2.5 rounded-xl border border-surface-border bg-sunken px-3 py-2"
+                className="group flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-xl border border-surface-border bg-sunken px-3 py-2"
               >
                 <button
                   onClick={() => onChange(task.id, { done: !task.done })}
@@ -112,18 +113,12 @@ function DayPanel({ day, tasks, onAdd, onChange, onDelete }) {
                 >
                   {task.done && <Check className="size-2.5 stroke-[3.5]" />}
                 </button>
-                <span className="min-w-0 flex-1 text-sm font-bold break-words">
+                {/* At least half the row: on phones, "Delete? Yes No" then goes on its own line */}
+                <span className="min-w-[50%] flex-1 text-sm font-bold break-words">
                   <span className={`task-title ${task.done ? 'is-done text-faint' : ''}`}>{task.title}</span>
                 </span>
                 <PanelTag panel={task.panel} />
-                <button
-                  onClick={() => onDelete(task.id)}
-                  title="Delete"
-                  aria-label={`Delete "${task.title}"`}
-                  className="shrink-0 cursor-pointer rounded-lg p-1 text-red-400 opacity-70 transition-opacity hover:bg-red-500/20 mouse:opacity-0 mouse:group-hover:opacity-100 mouse:focus-visible:opacity-100 light:text-red-500"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
+                <DeleteButton label={`Delete "${task.title}"`} onDelete={() => onDelete(task.id)} />
               </motion.li>
             ))}
           </AnimatePresence>
