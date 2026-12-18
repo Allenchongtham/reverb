@@ -65,7 +65,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 - **Brain**: every note, grouped by topic, with delete
 - **Cat mascot**: its mood follows today's progress, with confetti when everything is done. It greets you by name when you open the app
 - **Summary cards**: overall progress, Brain notes and the next upcoming task
-- **Light and dark mode**: remembered between visits, with an animated sky (moon and stars, or sun, clouds and birds). The new theme splashes across the page like ink
+- **Light and dark mode**: remembered between visits, with an animated sky (moon and stars, or sun, clouds and birds). The switch moves like a drop of liquid, and the new theme splashes across the page like ink
 - **Phone friendly**: a slim top bar and a bottom tab bar on small screens
 - **Settings and About pages**: set the name the cat greets you with
 
