@@ -329,3 +329,15 @@ body {
 .ink-switching * {
   transition: none !important;
 }
+
+/* Give the theme button a layer of its own, above the ink. Otherwise the ink
+   would have to uncover it first, and you'd miss part of its liquid movement. */
+.ink-switching .theme-toggle {
+  view-transition-name: theme-toggle;
+}
+::view-transition-old(theme-toggle) {
+  display: none; /* only show the live button, not the picture of the old one */
+}
+::view-transition-new(theme-toggle) {
+  animation: none;
+}

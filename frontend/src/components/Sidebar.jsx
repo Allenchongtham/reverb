@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'framer-motion'
 import { Brain, CalendarDays, Home, Info, Moon, Settings, Sun } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import { inkSwitch } from '../lib/inkSwitch'
@@ -167,15 +168,58 @@ function Logo({ small = false }) {
   )
 }
 
-// Sun / moon pill. The active side is filled in. `small`: the phone version.
+// The colored drop behind the active icon moves like liquid. Its two edges move
+// separately: the front edge shoots ahead and the back edge follows a moment
+// later, so the drop stretches and then pulls itself round again.
+const FRONT_EDGE = { duration: 0.22, ease: 'easeOut' }
+const BACK_EDGE = { type: 'spring', stiffness: 380, damping: 22, delay: 0.14 } // spring = a little wobble
+const SQUEEZE = { duration: 0.45, times: [0, 0.4, 1] } // thinner while it's stretched
+
+// Where the drop sits for each theme. `size`: the width of one button in px.
+// 4 = the space around the buttons, 8 = that plus the gap between them.
+function dropPositions(size, still) {
+  const near = 4
+  const far = size + 8
+  const instant = { duration: 0 } // for people who ask for less motion
+  return {
+    // Moving left to the sun: the left edge is in front
+    light: {
+      left: near,
+      right: far,
+      scaleY: [1, 0.72, 1],
+      backgroundColor: '#FBBF24',
+      transition: still ? instant : { left: FRONT_EDGE, right: BACK_EDGE, scaleY: SQUEEZE, backgroundColor: { duration: 0.3 } },
+    },
+    // Moving right to the moon: the right edge is in front
+    dark: {
+      left: far,
+      right: near,
+      scaleY: [1, 0.72, 1],
+      backgroundColor: '#7C5CFF',
+      transition: still ? instant : { left: BACK_EDGE, right: FRONT_EDGE, scaleY: SQUEEZE, backgroundColor: { duration: 0.3 } },
+    },
+  }
+}
+
+// Sun / moon pill. A colored drop marks the active side. `small`: the phone version.
 // The new theme spreads over the page like ink, starting from the clicked button.
 function ThemeToggle({ theme, setTheme, small = false }) {
   const options = [
-    { id: 'light', label: 'Light mode', icon: Sun, active: 'bg-[#FBBF24] text-[#1E1936]' },
-    { id: 'dark', label: 'Dark mode', icon: Moon, active: 'bg-violet text-white' },
+    { id: 'light', label: 'Light mode', icon: Sun, active: 'text-[#1E1936]' },
+    { id: 'dark', label: 'Dark mode', icon: Moon, active: 'text-white' },
   ]
+  const still = useReducedMotion()
   return (
-    <div className="relative z-10 flex shrink-0 gap-1 rounded-full border border-[#3A3166] bg-[#2A234D] p-1">
+    // "theme-toggle": keeps the button on top of the ink splash (see index.css)
+    <div className="theme-toggle relative z-10 flex shrink-0 gap-1 rounded-full border border-[#3A3166] bg-[#2A234D] p-1">
+      {/* initial={false}: no animation when the page first loads */}
+      <motion.span
+        aria-hidden="true"
+        variants={dropPositions(small ? 28 : 32, still)}
+        initial={false}
+        animate={theme}
+        className="absolute inset-y-1 rounded-full"
+      />
       {options.map((option) => {
         const Icon = option.icon
         const isActive = theme === option.id
@@ -188,7 +232,7 @@ function ThemeToggle({ theme, setTheme, small = false }) {
             aria-label={option.label}
             aria-pressed={isActive}
             title={option.label}
-            className={`flex cursor-pointer items-center justify-center rounded-full transition-colors ${small ? 'size-7' : 'size-8'} ${
+            className={`relative flex cursor-pointer items-center justify-center rounded-full transition-colors ${small ? 'size-7' : 'size-8'} ${
               isActive ? option.active : 'text-[#B2A9D9] hover:text-white'
             }`}
           >
