@@ -11,8 +11,6 @@ and keep a "Brain" of one-line notes on everything you've learned.
 
 No sign-up or install. Your tasks stay in your own browser.
 
-<img src="docs/showcase.png" width="100%" alt="reverb on a laptop and phones: the Daily list, the focus timer, switching between light and dark mode, Brain notes and the calendar, with the black cat sitting on the laptop" />
-
 ![Python](https://img.shields.io/badge/Python-Flask-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white)
@@ -30,6 +28,8 @@ reverb splits your day into two lists: **Daily** for everyday chores and **Learn
 Learning tasks run on a focus timer you can set from 1 to 180 minutes. When a session ends, reverb asks what you learned and saves your one-line answer to the **Brain**, grouped by topic. Tasks can repeat, be broken into checklist steps, be planned on a calendar or snoozed to another day. When you can't decide what to do next, a **Spin Wheel** picks a daily task for you.
 
 When you run it yourself, everything stays on your computer. No accounts or API keys are needed. The only outside request is the Plus Jakarta Sans font, loaded from Google Fonts; without internet the app still works, in a fallback font.
+
+<img src="docs/showcase.png" width="100%" alt="reverb on a laptop and phones: the Daily list, the focus timer, switching between light and dark mode, Brain notes and the calendar, with the black cat sitting on the laptop" />
 
 ---
 
@@ -322,7 +322,7 @@ reverb/
 │       │   └── topics.js           topic name → badge colour
 │       ├── components/         lists, task rows, pickers, wheel, timer, cat, sky, cards
 │       └── pages/              Calendar, Brain, Settings, About
-├── docs/showcase.png           the picture at the top of this README
+├── docs/showcase.png           the picture in this README
 ├── Makefile                    "make dev" starts both servers
 ├── LICENSE                     MIT license
 └── README.md
