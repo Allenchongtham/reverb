@@ -7,10 +7,6 @@
 Split your day into **Daily** chores and **Learning** study, focus with a timer,<br/>
 and keep a "Brain" of one-line notes on everything you've learned.
 
-### [▶ Try the live demo](https://reverb-sepia.vercel.app)
-
-No sign-up or install. Your tasks stay in your own browser.
-
 ![Python](https://img.shields.io/badge/Python-Flask-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white)
