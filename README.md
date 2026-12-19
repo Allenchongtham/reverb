@@ -11,6 +11,8 @@ and keep a "Brain" of one-line notes on everything you've learned.
 
 No sign-up or install. Your tasks stay in your own browser.
 
+<img src="docs/showcase.png" width="100%" alt="reverb on a laptop and phones: the Daily list, the focus timer, switching between light and dark mode, Brain notes and the calendar, with the black cat sitting on the laptop" />
+
 ![Python](https://img.shields.io/badge/Python-Flask-3776AB?logo=python&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white)
@@ -320,6 +322,7 @@ reverb/
 │       │   └── topics.js           topic name → badge colour
 │       ├── components/         lists, task rows, pickers, wheel, timer, cat, sky, cards
 │       └── pages/              Calendar, Brain, Settings, About
+├── docs/showcase.png           the picture at the top of this README
 ├── Makefile                    "make dev" starts both servers
 ├── LICENSE                     MIT license
 └── README.md
