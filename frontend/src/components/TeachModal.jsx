@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Brain, Send, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // The "What did you learn?" pop-up. Shown when `task` is set; hidden when null.
 // AnimatePresence lets it fade out nicely when it closes.
@@ -18,6 +18,16 @@ export default function TeachModal({ task, onSave, onClose }) {
 function TeachForm({ task, onSave, onClose }) {
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
+
+  // Esc closes the pop-up, like Skip. We listen on the whole page, so it works
+  // wherever the keyboard focus is. The cleanup stops listening once it closes.
+  useEffect(() => {
+    function handleKey(event) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKey)
+    return () => document.removeEventListener('keydown', handleKey)
+  }, [onClose])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -50,7 +60,7 @@ function TeachForm({ task, onSave, onClose }) {
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-violet uppercase">
             <Brain className="size-4" /> Teach the Mascot
           </span>
-          <button onClick={onClose} title="Close" className="cursor-pointer rounded-full p-1.5 text-muted hover:bg-white/10 light:hover:bg-black/5">
+          <button onClick={onClose} title="Close (Esc)" aria-label="Close" className="cursor-pointer rounded-full p-1.5 text-muted hover:bg-white/10 light:hover:bg-black/5">
             <X className="size-4" />
           </button>
         </div>
