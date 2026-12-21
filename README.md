@@ -75,7 +75,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 2. **Organise**: Give a task checklist steps, a repeat schedule or a planned date. Tasks planned for later wait in the calendar instead of crowding today's lists.
 3. **Choose**: Not sure what's next? The Spin Wheel picks a random unfinished daily task, highlights it, and the cat announces it.
 4. **Focus**: Start the ring timer on a learning task. It keeps accurate time even in a background tab.
-5. **Reflect**: When a session ends or a learning task is ticked off, a pop-up asks *"What did you learn?"* Your answer is saved to the Brain under the task's topic.
+5. **Reflect**: When a session ends or a learning task is ticked off, a pop-up asks *"What did you learn?"* Your answer is saved to the Brain under the task's topic. Skip it, or press Esc, to save nothing.
 6. **Track**: The cat reacts to today's tasks: relaxed (no tasks), sleepy (none done), happy (some done) and celebrating with confetti (all done).
 7. **Reschedule**: Snooze a task and it leaves today's list until its day comes, or shows a red "Overdue" badge if that day passes unfinished.
 8. **Repeat**: Each time the list loads, the backend unticks finished repeating tasks whose next day has arrived, and resets their checklist steps.
