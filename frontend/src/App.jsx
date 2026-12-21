@@ -38,6 +38,7 @@ export default function App() {
   const [pickedId, setPickedId] = useState(null) // the Spin Wheel's chosen task
   const [brainGroups, setBrainGroups] = useState([]) // notes grouped by topic
   const [teachTask, setTeachTask] = useState(null) // task the "What did you learn?" pop-up is for
+  const [timeUp, setTimeUp] = useState(false) // true while that pop-up is open because the timer ended
   // Short message for the cat to say. It starts as a hello: "Good morning, Sam!"
   const [flash, setFlash] = useState(() => getGreeting(userName))
   // 'dark' or 'light'. index.html already set it on <html> from last time, so start from that.
@@ -51,8 +52,17 @@ export default function App() {
 
   // The focus timer lives here (not in the Learning panel) so it keeps
   // running when you switch to another page. When time's up, ask what you learned.
-  const timer = useFocusTimer(tasks, (task) => setTeachTask(task))
-  useTabTitle(timer) // shows the countdown in the browser tab
+  const timer = useFocusTimer(tasks, (task) => {
+    setTeachTask(task)
+    setTimeUp(true)
+  })
+  useTabTitle(timer, timeUp ? teachTask : null) // shows the countdown, or "Time's up!", in the browser tab
+
+  // Close the "What did you learn?" pop-up
+  function closeTeach() {
+    setTeachTask(null)
+    setTimeUp(false)
+  }
 
   // Whenever the theme changes: put it on <html> (index.css swaps every color
   // based on data-theme) and remember it for next time.
@@ -117,7 +127,7 @@ export default function App() {
     try {
       await addBrainNote(task.id, note)
       setBrainGroups(await getBrain())
-      setTeachTask(null)
+      closeTeach()
       setError('')
       setFlash(`Saved to your ${task.topic || 'General'} Brain shelf!`)
     } catch (err) {
@@ -253,7 +263,7 @@ export default function App() {
       </main>
 
       {/* "What did you learn?" pop-up (shown when teachTask is set) */}
-      <TeachModal task={teachTask} onSave={handleSaveNote} onClose={() => setTeachTask(null)} />
+      <TeachModal task={teachTask} onSave={handleSaveNote} onClose={closeTeach} />
     </div>
   )
 }

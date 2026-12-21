@@ -58,7 +58,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 - **Calendar**: a month view with dots on busy days. See any day's tasks and plan new ones ahead
 - **Overdue badges**: planned tasks left unfinished past their day are marked in red
 - **Spin Wheel**: picks a random unfinished daily task when you can't decide
-- **Focus timer**: a ring timer for learning tasks, from 1 to 180 minutes, with the time left shown in the browser tab
+- **Focus timer**: a ring timer for learning tasks, from 1 to 180 minutes, with the time left shown in the browser tab, and "Time's up!" when it ends
 - **Teach the cat**: after a focus session or a finished learning task, save a one-line note of what you learned
 - **Brain**: every note, grouped by topic, with delete
 - **Cat mascot**: its mood follows today's progress, with confetti when everything is done. It greets you by name when you open the app
