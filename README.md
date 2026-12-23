@@ -63,14 +63,11 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 
 ## How it works
 
-1. **Capture**: Add tasks to the Daily or Learning list. Learning tasks take a topic (for example `Git` or `College`), shown as a coloured badge.
-2. **Organise**: Give a task checklist steps, a repeat schedule or a planned date. Tasks planned for later wait in the calendar instead of crowding today's lists.
-3. **Choose**: Not sure what's next? The Spin Wheel picks a random unfinished daily task, highlights it, and the cat announces it.
-4. **Focus**: Start the ring timer on a learning task. It keeps accurate time even in a background tab.
-5. **Reflect**: When a session ends or a learning task is ticked off, a pop-up asks *"What did you learn?"* Your answer is saved to the Brain under the task's topic. Skip it, or press Esc, to save nothing.
-6. **Track**: The cat reacts to today's tasks: relaxed (no tasks), sleepy (none done), happy (some done) and celebrating with confetti (all done).
-7. **Reschedule**: Snooze a task and it leaves today's list until its day comes, or shows a red "Overdue" badge if that day passes unfinished.
-8. **Repeat**: Each time the list loads, the backend unticks finished repeating tasks whose next day has arrived, and resets their checklist steps.
+1. **Plan**: Add tasks to Daily or Learning, with a topic, steps, a repeat schedule or a date. Snoozed and planned tasks wait in the calendar until their day.
+2. **Choose**: Not sure what's next? The Spin Wheel picks a daily task, and the cat announces it.
+3. **Focus**: Start the timer on a learning task. It keeps accurate time even in a background tab.
+4. **Reflect**: When the session ends, or you tick the task off, write what you learned. It's saved to the Brain under the task's topic. Skip it, or press Esc, to save nothing.
+5. **Repeat**: The cat cheers as you finish today's tasks, and finished repeating tasks come back, unticked, on their next day.
 
 ---
 
