@@ -49,23 +49,15 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 
 ## Features
 
-- **Two lists**: Daily for everyday chores and Learning for study, side by side on a computer and switched by tabs on a phone
-- **Task basics**: add, rename, delete and tick off tasks, with **All / Active / Done** filters
-- **Topics**: free-text topic tags on learning tasks, shown as coloured badges
-- **Checklist steps**: break a task into steps, with a "2/4" progress badge
-- **Repeating tasks**: every day, weekdays, weekends or any days you choose. A finished task comes back on its next repeat day
-- **Snooze**: move a task to tomorrow, this weekend, next week or any date from a month grid
-- **Calendar**: a month view with dots on busy days. See any day's tasks and plan new ones ahead
-- **Overdue badges**: planned tasks left unfinished past their day are marked in red
-- **Spin Wheel**: picks a random unfinished daily task when you can't decide
-- **Focus timer**: a ring timer for learning tasks, from 1 to 180 minutes, with the time left shown in the browser tab, and "Time's up!" when it ends
-- **Teach the cat**: after a focus session or a finished learning task, save a one-line note of what you learned
-- **Brain**: every note, grouped by topic, with delete
-- **Cat mascot**: its mood follows today's progress, with confetti when everything is done. It greets you by name when you open the app
-- **Summary cards**: overall progress, Brain notes and the next upcoming task
-- **Light and dark mode**: remembered between visits, with an animated sky (moon and stars, or sun, clouds and birds). The switch moves like a drop of liquid, and the new theme splashes across the page like ink
-- **Phone friendly**: a slim top bar and a bottom tab bar on small screens
-- **Settings and About pages**: set the name the cat greets you with
+- **Two lists**: Daily and Learning, side by side (tabs on a phone), with topic badges, checklist steps and All / Active / Done filters
+- **Plan ahead**: repeating tasks, snooze, a month calendar for planning, and red "Overdue" badges
+- **Focus timer**: 1 to 180 minutes, with the countdown, and then "Time's up!", shown in the browser tab
+- **Brain**: after a session, save a one-line note of what you learned, grouped by topic
+- **Spin Wheel**: picks an unfinished daily task when you can't decide
+- **Cat mascot**: greets you by name, and its mood follows today's progress, with confetti when everything is done
+- **Light and dark mode**: an animated sky, a liquid switch, and the new theme splashes across the page like ink
+- **Summary cards**: progress, Brain notes and the next upcoming task
+- **Safe deletes**: asks "Delete?" before removing a task or note
 
 ---
 
