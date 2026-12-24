@@ -287,6 +287,7 @@ reverb/
 │   ├── index.html              loads the font from Google Fonts, applies the saved theme before React loads
 │   ├── vite.config.js          React and Tailwind plugins, /api proxy to Flask
 │   ├── vercel.json             hosting settings for the live demo
+│   ├── public/                 tab icon (favicon.svg) and iPhone home-screen icon
 │   └── src/
 │       ├── main.jsx            starts React inside the router
 │       ├── App.jsx             connects everything: page routes, theme, cat messages, notes
