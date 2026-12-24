@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- reverb's tab icon: the sidebar logo (cat ears on a purple rounded square) -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#2A234D" stroke="#5B4B9E" stroke-width="3" />
+  <!-- Same cat outline as the logo in Sidebar.jsx, made bigger and a little thicker so it reads at 16px -->
+  <path
+    transform="translate(0 4.6) scale(1.6)"
+    d="M7 22 L6 7 L15 14 Q20 12.5 25 14 L34 7 L33 22 C33 29, 7 29, 7 22 Z"
+    fill="none"
+    stroke="#E9D5FF"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+</svg>
