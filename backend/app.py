@@ -35,6 +35,14 @@ def create_app(config=None):
     # SQLite stores the whole database in a single file. Flask-SQLAlchemy puts a
     # relative path like this inside the "instance/" folder (which is git-ignored).
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///todo.db"
+
+    # Only answer requests addressed to this computer by name ("localhost" or
+    # "127.0.0.1"; the port doesn't matter). Anything else gets a 400.
+    # Why: a trick called "DNS rebinding" lets a bad website point its own name
+    # at your computer and then talk to this API from your browser. Its requests
+    # still carry its own name, so this check turns them away.
+    app.config["TRUSTED_HOSTS"] = ["localhost", "127.0.0.1"]
+
     if config:
         app.config.update(config)  # overrides, e.g. a test database
 
