@@ -159,6 +159,7 @@ reverb has no config file. Settings are either changed in the app (and remembere
 | Focus length | `[−] 25 min [+]` under the timer | 1 to 180 minutes, default 25. Saved as `localStorage.focusMinutes` |
 | Display name | Settings page | Up to 30 characters. Saved as `localStorage.userName` |
 | Backend port | `backend/app.py` → `create_app().run(..., port=5000)` | If you change it, change the proxy target too |
+| Allowed host names | `backend/app.py` → `TRUSTED_HOSTS` in `create_app()` | `localhost` and `127.0.0.1`. Requests addressed to any other name get a 400, which blocks "DNS rebinding" attacks from other websites |
 | Debug mode | `FLASK_DEBUG=1` environment variable | Off by default. Turns on auto-reload and detailed error pages. Never use it on a hosted server |
 | Database path | `backend/app.py` → `SQLALCHEMY_DATABASE_URI` in `create_app()` | Default `sqlite:///todo.db`, stored in `backend/instance/`. Pass a different one to `create_app()` to override it (the tests use an in-memory database) |
 | API proxy | `frontend/vite.config.js` → `server.proxy` | Forwards `/api/*` from the dev server to Flask |
