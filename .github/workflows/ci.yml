@@ -10,6 +10,13 @@ on:
     branches: [main]
   pull_request:
 
+# What these jobs may do with the repo: only read the code. CI never needs to
+# push, comment or change settings, so if a step were ever compromised, it
+# couldn't change anything either. (The repo's settings say "read" too, but
+# writing it here keeps it true even if those settings change.)
+permissions:
+  contents: read
+
 jobs:
   # ---------- Backend: run the pytest tests ----------
   backend:
