@@ -147,6 +147,8 @@ The [live demo](https://reverb-sepia.vercel.app) is hosted on Vercel, which upda
 
 To host your own copy on Vercel, import the repo and set the **Root Directory** to `frontend`. `frontend/vercel.json` does the rest.
 
+`vercel.json` also adds security headers to every page of the demo. They stop other websites from showing it inside a frame (which could trick visitors into clicking things), stop browsers from guessing file types, and keep the full page address private when a visitor follows a link to another site.
+
 ---
 
 ## Configuration
