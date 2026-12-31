@@ -66,7 +66,7 @@ The React app never calls Flask directly: it requests `/api/...` from its own se
 1. **Plan**: Add tasks to Daily or Learning, with a topic, steps, a repeat schedule or a date. Snoozed and planned tasks wait in the calendar until their day.
 2. **Choose**: Not sure what's next? The Spin Wheel picks a daily task, and the cat announces it.
 3. **Focus**: Start the timer on a learning task. It keeps accurate time even in a background tab.
-4. **Reflect**: When the session ends, or you tick the task off, write what you learned. It's saved to the Brain under the task's topic. Skip it, or press Esc, to save nothing.
+4. **Reflect**: When the session ends, or you tick the task off, write what you learned. It's saved to the Brain under the task's topic. Skip it, or press Esc, to save nothing. If you've already typed something, it asks "Discard this note?" first.
 5. **Repeat**: The cat cheers as you finish today's tasks, and finished repeating tasks come back, unticked, on their next day.
 
 ---
