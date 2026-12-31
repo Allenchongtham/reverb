@@ -287,10 +287,10 @@ reverb/
 │   ├── tests/                  pytest tests (tasks, subtasks, Brain notes, repeating tasks)
 │   └── instance/todo.db        SQLite database, created on first run (git-ignored)
 ├── frontend/
-│   ├── index.html              loads the font from Google Fonts, applies the saved theme before React loads
+│   ├── index.html              font, icons, link preview tags, and the saved theme applied before React loads
 │   ├── vite.config.js          React and Tailwind plugins, /api proxy to Flask
 │   ├── vercel.json             hosting settings for the live demo
-│   ├── public/                 tab icon (favicon.svg) and iPhone home-screen icon
+│   ├── public/                 tab icon, iPhone home-screen icon, and og-image.png (the link preview picture)
 │   └── src/
 │       ├── main.jsx            starts React inside the router
 │       ├── App.jsx             connects everything: page routes, theme, cat messages, notes
