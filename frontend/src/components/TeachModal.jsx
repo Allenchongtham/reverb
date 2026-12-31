@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Brain, Send, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // The "What did you learn?" pop-up. Shown when `task` is set; hidden when null.
 // AnimatePresence lets it fade out nicely when it closes.
@@ -18,16 +18,51 @@ export default function TeachModal({ task, onSave, onClose }) {
 function TeachForm({ task, onSave, onClose }) {
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [confirming, setConfirming] = useState(false) // true while asking "Discard this note?"
+  const inputRef = useRef(null) // the text box, so "Keep writing" can put the cursor back in it
+  const keepRef = useRef(null) // the "Keep writing" button
 
-  // Esc closes the pop-up, like Skip. We listen on the whole page, so it works
-  // wherever the keyboard focus is. The cleanup stops listening once it closes.
+  // When the question appears, move the keyboard focus to "Keep writing", the
+  // safe answer. Otherwise the cursor stays in the text box, where Enter saves.
+  useEffect(() => {
+    if (confirming) keepRef.current?.focus()
+  }, [confirming])
+
+  // Every way of closing (Esc, Skip, the X, clicking outside) comes through here.
+  // An empty box closes straight away. If something is typed, ask first, so a
+  // stray key or click doesn't throw the note away.
+  function requestClose() {
+    if (note.trim()) setConfirming(true)
+    else onClose()
+  }
+
+  function keepWriting() {
+    setConfirming(false)
+    inputRef.current?.focus() // put the cursor back in the text box
+  }
+
+  // Enter on "Keep writing": answer it ourselves and cancel the key's normal
+  // action (preventDefault). Otherwise, once the cursor is back in the text box,
+  // the rest of that same Enter press would land there and save the note.
+  function handleKeepKey(event) {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    keepWriting()
+  }
+
+  // Esc closes the pop-up, like Skip. While the question is showing, Esc
+  // answers "Keep writing" instead, so pressing Esc twice never loses the note.
+  // We listen on the whole page, so it works wherever the keyboard focus is.
+  // The cleanup stops listening once it closes (or before the next update).
   useEffect(() => {
     function handleKey(event) {
-      if (event.key === 'Escape') onClose()
+      if (event.key !== 'Escape') return
+      if (confirming) keepWriting()
+      else requestClose()
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
-  }, [onClose])
+  })
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -43,7 +78,7 @@ function TeachForm({ task, onSave, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      onClick={onClose}
+      onClick={requestClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
     >
       <motion.div
@@ -60,7 +95,7 @@ function TeachForm({ task, onSave, onClose }) {
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-violet uppercase">
             <Brain className="size-4" /> Teach the Mascot
           </span>
-          <button onClick={onClose} title="Close (Esc)" aria-label="Close" className="cursor-pointer rounded-full p-1.5 text-muted hover:bg-white/10 light:hover:bg-black/5">
+          <button onClick={requestClose} title="Close (Esc)" aria-label="Close" className="cursor-pointer rounded-full p-1.5 text-muted hover:bg-white/10 light:hover:bg-black/5">
             <X className="size-4" />
           </button>
         </div>
@@ -75,6 +110,7 @@ function TeachForm({ task, onSave, onClose }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
+            ref={inputRef}
             autoFocus
             value={note}
             onChange={(event) => setNote(event.target.value)}
@@ -82,22 +118,48 @@ function TeachForm({ task, onSave, onClose }) {
             placeholder="e.g. Decorators wrap a function to add behavior"
             className="w-full rounded-2xl border border-surface-border bg-sunken px-4 py-3.5 text-sm font-medium text-ink placeholder-faint outline-none focus:border-violet"
           />
-          <div className="flex items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-xl px-4 py-2.5 text-xs font-bold text-muted hover:bg-white/5 light:hover:bg-black/5"
-            >
-              Skip
-            </button>
-            <button
-              type="submit"
-              disabled={!note.trim() || saving}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-violet px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-violet/30 transition-all hover:bg-violet-hover disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Send className="size-3.5" /> Save Note
-            </button>
-          </div>
+          {confirming ? (
+            // The question replaces the buttons until it's answered.
+            // The two rows have different `key`s so React swaps the whole row. Without
+            // them, React would reuse the "Keep writing" button as "Save Note" (a submit
+            // button) while the click is still running, and the click would save the note.
+            <div key="question" role="group" aria-label="Discard this note?" className="flex flex-wrap items-center justify-end gap-2.5">
+              <span className="mr-auto text-xs font-bold text-ink">Discard this note?</span>
+              <button
+                ref={keepRef}
+                type="button"
+                onClick={keepWriting}
+                onKeyDown={handleKeepKey}
+                className="cursor-pointer rounded-xl px-4 py-2.5 text-xs font-bold text-muted hover:bg-white/5 light:hover:bg-black/5"
+              >
+                Keep writing
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="cursor-pointer rounded-xl bg-red-500 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-red-600"
+              >
+                Discard
+              </button>
+            </div>
+          ) : (
+            <div key="buttons" className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={requestClose}
+                className="cursor-pointer rounded-xl px-4 py-2.5 text-xs font-bold text-muted hover:bg-white/5 light:hover:bg-black/5"
+              >
+                Skip
+              </button>
+              <button
+                type="submit"
+                disabled={!note.trim() || saving}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-violet px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-violet/30 transition-all hover:bg-violet-hover disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Send className="size-3.5" /> Save Note
+              </button>
+            </div>
+          )}
         </form>
       </motion.div>
     </motion.div>
